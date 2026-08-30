@@ -15,17 +15,17 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <form action={formAction} className="flex w-full max-w-sm flex-col gap-4">
+    <form action={formAction} className="flex w-full max-w-md flex-col gap-3 sm:gap-5">
       <div className="flex flex-col gap-1">
         <div className="relative">
-          <User className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" />
+          <User className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground sm:left-5 sm:size-6" />
           <Input
             id="email"
             name="email"
             type="email"
             placeholder="Usuário"
             autoFocus
-            className="h-12 rounded-full border border-[#bdc3c7] bg-[#f0f3f7] pl-12 text-base text-foreground shadow-md focus-visible:ring-2 focus-visible:ring-[#1a3e6d]/40"
+            className="h-12 rounded-full border border-[#bdc3c7] bg-[#f0f3f7] pl-12 text-base text-foreground shadow-md focus-visible:ring-2 focus-visible:ring-[#1a3e6d]/40 sm:h-14 sm:pl-14 sm:text-lg"
           />
         </div>
         {state.errors?.email && (
@@ -35,21 +35,25 @@ export function LoginForm() {
 
       <div className="flex flex-col gap-1">
         <div className="relative">
-          <Lock className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" />
+          <Lock className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground sm:left-5 sm:size-6" />
           <Input
             id="password"
             name="password"
             type={showPassword ? "text" : "password"}
             placeholder="Senha"
-            className="h-12 rounded-full border border-[#bdc3c7] bg-[#f0f3f7] pr-12 pl-12 text-base text-foreground shadow-md focus-visible:ring-2 focus-visible:ring-[#1a3e6d]/40"
+            className="h-12 rounded-full border border-[#bdc3c7] bg-[#f0f3f7] pr-12 pl-12 text-base text-foreground shadow-md focus-visible:ring-2 focus-visible:ring-[#1a3e6d]/40 sm:h-14 sm:pr-14 sm:pl-14 sm:text-lg"
           />
           <button
             type="button"
             onClick={() => setShowPassword((value) => !value)}
-            className="absolute top-1/2 right-4 -translate-y-1/2 text-muted-foreground"
+            className="absolute top-1/2 right-4 -translate-y-1/2 text-muted-foreground sm:right-5"
             aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
           >
-            {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+            {showPassword ? (
+              <EyeOff className="size-5 sm:size-6" />
+            ) : (
+              <Eye className="size-5 sm:size-6" />
+            )}
           </button>
         </div>
         {state.errors?.password && (
@@ -60,7 +64,7 @@ export function LoginForm() {
       <Button
         type="submit"
         disabled={isPending}
-        className="h-12 rounded-full bg-[#e67e22] text-base font-semibold text-white shadow-md hover:bg-[#d16f1a]"
+        className="h-12 rounded-full bg-[#e67e22] text-base font-semibold text-white shadow-md hover:bg-[#d16f1a] sm:h-14 sm:text-lg"
       >
         {isPending ? "Entrando..." : "Confirmar"}
       </Button>
