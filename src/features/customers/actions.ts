@@ -2,10 +2,10 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
 import { customers } from "@/db/schema";
+import { redirectWithToast } from "@/lib/redirect-with-toast";
 
 import { customerFormSchema } from "./schema";
 
@@ -37,7 +37,7 @@ export async function createCustomer(
 
   revalidatePath("/customers");
   revalidatePath("/sales/new");
-  redirect("/customers");
+  redirectWithToast("/customers", "Cliente cadastrado com sucesso!");
 }
 
 export async function updateCustomer(
@@ -67,7 +67,7 @@ export async function updateCustomer(
     .where(eq(customers.id, id));
 
   revalidatePath("/customers");
-  redirect("/customers");
+  redirectWithToast("/customers", "Cliente atualizado com sucesso!");
 }
 
 export async function setCustomerActive(id: number, active: boolean): Promise<void> {

@@ -2,7 +2,6 @@
 
 import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
 import {
@@ -14,6 +13,7 @@ import {
   sales,
 } from "@/db/schema";
 import { getCurrentUserId } from "@/lib/current-user";
+import { redirectWithToast } from "@/lib/redirect-with-toast";
 
 import { saleFormSchema } from "./schema";
 
@@ -127,7 +127,7 @@ export async function createSale(
   revalidatePath("/products");
   revalidatePath("/inventory");
   revalidatePath("/finance");
-  redirect("/sales");
+  redirectWithToast("/sales", "Venda registrada com sucesso!");
 }
 
 export async function cancelSale(id: number): Promise<void> {
@@ -157,6 +157,7 @@ export async function cancelSale(id: number): Promise<void> {
   });
 
   revalidatePath("/sales");
+  revalidatePath(`/sales/${id}`);
   revalidatePath("/products");
   revalidatePath("/inventory");
   revalidatePath("/finance");

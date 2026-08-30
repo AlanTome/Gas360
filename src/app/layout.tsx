@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ToastListener } from "@/components/toast-listener";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -42,6 +45,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </SidebarInset>
           </SidebarProvider>
         </TooltipProvider>
+        <Toaster position="top-right" />
+        <Suspense fallback={null}>
+          <ToastListener />
+        </Suspense>
       </body>
     </html>
   );

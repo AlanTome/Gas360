@@ -2,11 +2,11 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
 import { inventoryMovements, products } from "@/db/schema";
 import { getCurrentUserId } from "@/lib/current-user";
+import { redirectWithToast } from "@/lib/redirect-with-toast";
 
 import { productFormSchema, type ProductFormValues } from "./schema";
 
@@ -75,7 +75,7 @@ export async function createProduct(
 
   revalidatePath("/products");
   revalidatePath("/inventory");
-  redirect("/products");
+  redirectWithToast("/products", "Produto cadastrado com sucesso!");
 }
 
 export async function updateProduct(
@@ -100,7 +100,7 @@ export async function updateProduct(
     .where(eq(products.id, id));
 
   revalidatePath("/products");
-  redirect("/products");
+  redirectWithToast("/products", "Produto atualizado com sucesso!");
 }
 
 export async function setProductActive(id: number, active: boolean): Promise<void> {

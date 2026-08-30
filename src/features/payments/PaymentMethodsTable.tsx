@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { ActionButton } from "@/components/action-button";
+import { ConfirmActionButton } from "@/components/confirm-action-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,11 +51,22 @@ export function PaymentMethodsTable({ paymentMethods }: PaymentMethodsTableProps
                 size="sm"
                 nativeButton={false} render={<Link href={`/payment-methods/${method.id}/edit`}>Editar</Link>}
               />
-              <form action={setPaymentMethodActive.bind(null, method.id, !method.active)}>
-                <Button variant="ghost" size="sm" type="submit">
-                  {method.active ? "Inativar" : "Ativar"}
-                </Button>
-              </form>
+              {method.active ? (
+                <ConfirmActionButton
+                  action={setPaymentMethodActive.bind(null, method.id, false)}
+                  label="Inativar"
+                  title={`Inativar ${method.name}?`}
+                  description="A forma de pagamento deixa de aparecer para seleção em novas vendas. Você pode reativar quando quiser."
+                  confirmLabel="Inativar"
+                  successMessage="Forma de pagamento inativada."
+                />
+              ) : (
+                <ActionButton
+                  action={setPaymentMethodActive.bind(null, method.id, true)}
+                  label="Ativar"
+                  successMessage="Forma de pagamento ativada."
+                />
+              )}
             </TableCell>
           </TableRow>
         ))}

@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
 import { inventoryMovements } from "@/db/schema";
 import { getCurrentUserId } from "@/lib/current-user";
+import { redirectWithToast } from "@/lib/redirect-with-toast";
 
 import { inventoryAdjustmentFormSchema } from "./schema";
 
@@ -42,5 +42,5 @@ export async function createInventoryAdjustment(
 
   revalidatePath("/inventory");
   revalidatePath("/products");
-  redirect("/inventory");
+  redirectWithToast("/inventory", "Ajuste de estoque registrado com sucesso!");
 }

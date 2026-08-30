@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
+import { ConfirmActionButton } from "@/components/confirm-action-button";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cancelSale } from "@/features/sales/actions";
 import { getSaleById, getSaleItems, getSalePayment } from "@/features/sales/queries";
@@ -48,11 +48,16 @@ export default async function SaleDetailsPage({ params }: SaleDetailsPageProps) 
             {sale.status === "completed" ? "Concluída" : "Cancelada"}
           </Badge>
           {sale.status === "completed" && (
-            <form action={cancelSale.bind(null, sale.id)}>
-              <Button variant="destructive" type="submit">
-                Cancelar venda
-              </Button>
-            </form>
+            <ConfirmActionButton
+              action={cancelSale.bind(null, sale.id)}
+              label="Cancelar venda"
+              title="Cancelar esta venda?"
+              description="O estoque dos itens vendidos volta a ficar disponível. Essa ação não pode ser desfeita."
+              confirmLabel="Cancelar venda"
+              successMessage="Venda cancelada."
+              variant="destructive"
+              size="default"
+            />
           )}
         </div>
       </div>

@@ -2,11 +2,11 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
 import { expenses } from "@/db/schema";
 import { getCurrentUserId } from "@/lib/current-user";
+import { redirectWithToast } from "@/lib/redirect-with-toast";
 
 import { expenseFormSchema } from "./schema";
 
@@ -39,7 +39,7 @@ export async function createExpense(
 
   revalidatePath("/expenses");
   revalidatePath("/finance");
-  redirect("/expenses");
+  redirectWithToast("/expenses", "Despesa cadastrada com sucesso!");
 }
 
 export async function updateExpense(
@@ -68,7 +68,7 @@ export async function updateExpense(
 
   revalidatePath("/expenses");
   revalidatePath("/finance");
-  redirect("/expenses");
+  redirectWithToast("/expenses", "Despesa atualizada com sucesso!");
 }
 
 export async function setExpenseActive(id: number, active: boolean): Promise<void> {

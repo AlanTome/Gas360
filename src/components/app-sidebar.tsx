@@ -103,7 +103,9 @@ export function AppSidebar() {
               size="lg"
               render={
                 <Link href="/">
-                  <Flame className="text-primary" />
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                    <Flame className="size-4" />
+                  </div>
                   <div className="flex flex-col gap-0.5 leading-none group-data-[collapsible=icon]:hidden">
                     <span className="font-semibold">Sistema de Vendas</span>
                     <span className="text-xs text-muted-foreground">Distribuidora de gás</span>

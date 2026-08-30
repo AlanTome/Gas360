@@ -2,10 +2,10 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
 import { paymentMethods } from "@/db/schema";
+import { redirectWithToast } from "@/lib/redirect-with-toast";
 
 import { paymentMethodFormSchema } from "./schema";
 
@@ -32,7 +32,7 @@ export async function createPaymentMethod(
   });
 
   revalidatePath("/payment-methods");
-  redirect("/payment-methods");
+  redirectWithToast("/payment-methods", "Forma de pagamento cadastrada com sucesso!");
 }
 
 export async function updatePaymentMethod(
@@ -58,7 +58,7 @@ export async function updatePaymentMethod(
     .where(eq(paymentMethods.id, id));
 
   revalidatePath("/payment-methods");
-  redirect("/payment-methods");
+  redirectWithToast("/payment-methods", "Forma de pagamento atualizada com sucesso!");
 }
 
 export async function setPaymentMethodActive(id: number, active: boolean): Promise<void> {

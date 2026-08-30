@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { ActionButton } from "@/components/action-button";
+import { ConfirmActionButton } from "@/components/confirm-action-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,11 +54,22 @@ export function CustomersTable({ customers }: CustomersTableProps) {
                 nativeButton={false}
                 render={<Link href={`/customers/${customer.id}/edit`}>Editar</Link>}
               />
-              <form action={setCustomerActive.bind(null, customer.id, !customer.active)}>
-                <Button variant="ghost" size="sm" type="submit">
-                  {customer.active ? "Inativar" : "Ativar"}
-                </Button>
-              </form>
+              {customer.active ? (
+                <ConfirmActionButton
+                  action={setCustomerActive.bind(null, customer.id, false)}
+                  label="Inativar"
+                  title={`Inativar ${customer.name}?`}
+                  description="O cliente deixa de aparecer para seleção em novas vendas. Você pode reativar quando quiser."
+                  confirmLabel="Inativar"
+                  successMessage="Cliente inativado."
+                />
+              ) : (
+                <ActionButton
+                  action={setCustomerActive.bind(null, customer.id, true)}
+                  label="Ativar"
+                  successMessage="Cliente ativado."
+                />
+              )}
             </TableCell>
           </TableRow>
         ))}

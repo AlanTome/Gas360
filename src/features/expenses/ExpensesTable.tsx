@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { ActionButton } from "@/components/action-button";
+import { ConfirmActionButton } from "@/components/confirm-action-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -54,11 +56,22 @@ export function ExpensesTable({ expenses }: ExpensesTableProps) {
                 size="sm"
                 nativeButton={false} render={<Link href={`/expenses/${expense.id}/edit`}>Editar</Link>}
               />
-              <form action={setExpenseActive.bind(null, expense.id, !expense.active)}>
-                <Button variant="ghost" size="sm" type="submit">
-                  {expense.active ? "Inativar" : "Ativar"}
-                </Button>
-              </form>
+              {expense.active ? (
+                <ConfirmActionButton
+                  action={setExpenseActive.bind(null, expense.id, false)}
+                  label="Inativar"
+                  title="Inativar esta despesa?"
+                  description="A despesa deixa de entrar nos cálculos financeiros do período. Você pode reativar quando quiser."
+                  confirmLabel="Inativar"
+                  successMessage="Despesa inativada."
+                />
+              ) : (
+                <ActionButton
+                  action={setExpenseActive.bind(null, expense.id, true)}
+                  label="Ativar"
+                  successMessage="Despesa ativada."
+                />
+              )}
             </TableCell>
           </TableRow>
         ))}

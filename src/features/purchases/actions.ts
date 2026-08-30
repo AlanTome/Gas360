@@ -2,11 +2,11 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
 import { inventoryMovements, products, purchaseItems, purchases } from "@/db/schema";
 import { getCurrentUserId } from "@/lib/current-user";
+import { redirectWithToast } from "@/lib/redirect-with-toast";
 
 import { purchaseFormSchema } from "./schema";
 
@@ -72,5 +72,5 @@ export async function createPurchase(
   revalidatePath("/purchases");
   revalidatePath("/products");
   revalidatePath("/inventory");
-  redirect("/purchases");
+  redirectWithToast("/purchases", "Compra registrada com sucesso!");
 }
