@@ -1,0 +1,224 @@
+"use client";
+
+import { useActionState, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatCurrency } from "@/utils/format-currency";
+import { todayDateInputValue } from "@/utils/today-date-input-value";
+
+import { createSale, type SaleFormState } from "./actions";
+import type { SaleFormItem } from "./schema";
+
+type SaleFormProduct = {
+  id: number;
+  name: string;
+  salePrice: string;
+};
+
+type SaleFormPaymentMethod = {
+  id: number;
+  name: string;
+};
+
+type SaleFormProps = {
+  products: SaleFormProduct[];
+  paymentMethods: SaleFormPaymentMethod[];
+};
+
+type SaleFormItemWithName = SaleFormItem & { productName: string };
+
+const initialState: SaleFormState = {};
+
+export function SaleForm({ products, paymentMethods }: SaleFormProps) {
+  const [state, formAction, isPending] = useActionState(createSale, initialState);
+  const [items, setItems] = useState<SaleFormItemWithName[]>([]);
+  const [productId, setProductId] = useState("");
+  const [quantity, setQuantity] = useState("1");
+  const [unitPrice, setUnitPrice] = useState("");
+
+  const total = items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
+
+  function handleSelectProduct(value: string | null) {
+    setProductId(value ?? "");
+    const product = products.find((p) => String(p.id) === value);
+    if (product) {
+      setUnitPrice(product.salePrice);
+    }
+  }
+
+  function handleAddItem() {
+    const product = products.find((p) => String(p.id) === productId);
+    const parsedQuantity = Number(quantity);
+    const parsedUnitPrice = Number(unitPrice);
+
+    if (
+      !product ||
+      !Number.isInteger(parsedQuantity) ||
+      parsedQuantity <= 0 ||
+      !(parsedUnitPrice > 0)
+    ) {
+      return;
+    }
+
+    setItems((prev) => [
+      ...prev,
+      {
+        productId: product.id,
+        productName: product.name,
+        quantity: parsedQuantity,
+        unitPrice: parsedUnitPrice,
+      },
+    ]);
+    setProductId("");
+    setQuantity("1");
+    setUnitPrice("");
+  }
+
+  function handleRemoveItem(index: number) {
+    setItems((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  return (
+    <form action={formAction} className="flex max-w-2xl flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="soldAt">Data da venda</Label>
+        <Input id="soldAt" name="soldAt" type="date" defaultValue={todayDateInputValue()} />
+        {state.errors?.soldAt && (
+          <p className="text-sm text-destructive">{state.errors.soldAt[0]}</p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-3 rounded-lg border p-4">
+        <span className="text-sm font-medium">Itens da venda</span>
+
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="flex flex-1 min-w-40 flex-col gap-2">
+            <Label>Produto</Label>
+            <Select value={productId} onValueChange={handleSelectProduct}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Selecione" />
+              </SelectTrigger>
+              <SelectContent>
+                {products.map((product) => (
+                  <SelectItem key={product.id} value={String(product.id)}>
+                    {product.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex w-24 flex-col gap-2">
+            <Label>Quantidade</Label>
+            <Input
+              type="number"
+              min="1"
+              step="1"
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+            />
+          </div>
+          <div className="flex w-32 flex-col gap-2">
+            <Label>Preço unitário</Label>
+            <Input
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={unitPrice}
+              onChange={(e) => setUnitPrice(e.target.value)}
+            />
+          </div>
+          <Button type="button" variant="outline" onClick={handleAddItem}>
+            Adicionar item
+          </Button>
+        </div>
+
+        {items.length > 0 && (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Produto</TableHead>
+                <TableHead>Quantidade</TableHead>
+                <TableHead>Preço unitário</TableHead>
+                <TableHead>Subtotal</TableHead>
+                <TableHead className="text-right">Ações</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((item, index) => (
+                <TableRow key={`${item.productId}-${index}`}>
+                  <TableCell>{item.productName}</TableCell>
+                  <TableCell>{item.quantity}</TableCell>
+                  <TableCell>{formatCurrency(item.unitPrice)}</TableCell>
+                  <TableCell>{formatCurrency(item.quantity * item.unitPrice)}</TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleRemoveItem(index)}
+                    >
+                      Remover
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+
+        {items.length > 0 && (
+          <p className="text-right text-lg font-semibold">Total: {formatCurrency(total)}</p>
+        )}
+
+        {state.errors?.items && (
+          <p className="text-sm text-destructive">{state.errors.items[0]}</p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="paymentMethodId">Forma de pagamento</Label>
+        <Select name="paymentMethodId">
+          <SelectTrigger id="paymentMethodId" className="w-full">
+            <SelectValue placeholder="Selecione" />
+          </SelectTrigger>
+          <SelectContent>
+            {paymentMethods.map((method) => (
+              <SelectItem key={method.id} value={String(method.id)}>
+                {method.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {state.errors?.paymentMethodId && (
+          <p className="text-sm text-destructive">{state.errors.paymentMethodId[0]}</p>
+        )}
+      </div>
+
+      <input
+        type="hidden"
+        name="items"
+        value={JSON.stringify(
+          items.map(({ productId: id, quantity: qty, unitPrice: price }) => ({
+            productId: id,
+            quantity: qty,
+            unitPrice: price,
+          })),
+        )}
+      />
+
+      <Button type="submit" disabled={isPending || items.length === 0}>
+        {isPending ? "Salvando..." : "Registrar venda"}
+      </Button>
+    </form>
+  );
+}

@@ -1,0 +1,75 @@
+import { notFound } from "next/navigation";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { cancelSale } from "@/features/sales/actions";
+import { getSaleById, getSaleItems, getSalePayment } from "@/features/sales/queries";
+import { formatCurrency } from "@/utils/format-currency";
+
+type SaleDetailsPageProps = {
+  params: Promise<{ id: string }>;
+};
+
+export default async function SaleDetailsPage({ params }: SaleDetailsPageProps) {
+  const { id } = await params;
+  const saleId = Number(id);
+  const sale = Number.isNaN(saleId) ? undefined : await getSaleById(saleId);
+
+  if (!sale) {
+    notFound();
+  }
+
+  const [items, payment] = await Promise.all([
+    getSaleItems(sale.id),
+    getSalePayment(sale.id),
+  ]);
+
+  return (
+    <div className="flex flex-col gap-6 p-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold">Venda #{sale.id}</h1>
+          <p className="text-muted-foreground">
+            {new Date(sale.soldAt).toLocaleDateString("pt-BR", { timeZone: "UTC" })} — {payment?.paymentMethodName}
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Badge variant={sale.status === "completed" ? "default" : "secondary"}>
+            {sale.status === "completed" ? "Concluída" : "Cancelada"}
+          </Badge>
+          {sale.status === "completed" && (
+            <form action={cancelSale.bind(null, sale.id)}>
+              <Button variant="destructive" type="submit">
+                Cancelar venda
+              </Button>
+            </form>
+          )}
+        </div>
+      </div>
+
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Produto</TableHead>
+            <TableHead>Quantidade</TableHead>
+            <TableHead>Preço unitário</TableHead>
+            <TableHead>Subtotal</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {items.map((item) => (
+            <TableRow key={item.id}>
+              <TableCell className="font-medium">{item.productName}</TableCell>
+              <TableCell>{item.quantity}</TableCell>
+              <TableCell>{formatCurrency(item.unitPrice)}</TableCell>
+              <TableCell>{formatCurrency(Number(item.unitPrice) * item.quantity)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+
+      <p className="text-right text-lg font-semibold">Total: {formatCurrency(sale.totalAmount)}</p>
+    </div>
+  );
+}
