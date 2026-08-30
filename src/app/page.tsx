@@ -9,9 +9,14 @@ export default function Home() {
         Sistema de Vendas e Registro Mensal — em construção
       </p>
       <Button size="lg" render={<Link href="/sales/new">Nova venda</Link>} />
-      <Link href="/products" className="text-primary underline">
-        Ir para Produtos
-      </Link>
+      <div className="flex gap-4">
+        <Link href="/products" className="text-primary underline">
+          Ir para Produtos
+        </Link>
+        <Link href="/finance" className="text-primary underline">
+          Ver resumo financeiro
+        </Link>
+      </div>
     </div>
   );
 }

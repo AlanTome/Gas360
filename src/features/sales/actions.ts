@@ -124,6 +124,7 @@ export async function createSale(
   revalidatePath("/sales");
   revalidatePath("/products");
   revalidatePath("/inventory");
+  revalidatePath("/finance");
   redirect("/sales");
 }
 
@@ -156,4 +157,5 @@ export async function cancelSale(id: number): Promise<void> {
   revalidatePath("/sales");
   revalidatePath("/products");
   revalidatePath("/inventory");
+  revalidatePath("/finance");
 }

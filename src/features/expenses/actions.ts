@@ -38,6 +38,7 @@ export async function createExpense(
   });
 
   revalidatePath("/expenses");
+  revalidatePath("/finance");
   redirect("/expenses");
 }
 
@@ -66,10 +67,12 @@ export async function updateExpense(
     .where(eq(expenses.id, id));
 
   revalidatePath("/expenses");
+  revalidatePath("/finance");
   redirect("/expenses");
 }
 
 export async function setExpenseActive(id: number, active: boolean): Promise<void> {
   await db.update(expenses).set({ active }).where(eq(expenses.id, id));
   revalidatePath("/expenses");
+  revalidatePath("/finance");
 }
