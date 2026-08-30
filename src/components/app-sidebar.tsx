@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   Boxes,
   CreditCard,
+  FileText,
   Home,
   LineChart,
   Package,
@@ -37,6 +38,7 @@ type NavItem = {
 const overviewItems: NavItem[] = [
   { href: "/", label: "Início", icon: Home },
   { href: "/finance", label: "Financeiro", icon: LineChart },
+  { href: "/reports", label: "Relatórios", icon: FileText },
 ];
 
 const operationsItems: NavItem[] = [
@@ -95,7 +97,7 @@ export function AppSidebar() {
   const pathname = usePathname();
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" className="print:hidden">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
