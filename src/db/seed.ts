@@ -1,5 +1,6 @@
 import "dotenv/config";
 
+import { hashPassword } from "../lib/password";
 import { db } from "./client";
 import { paymentMethods, users } from "./schema";
 
@@ -10,7 +11,19 @@ async function seedUser() {
     return;
   }
 
-  const [owner] = await db.insert(users).values({ name: "Proprietário" }).returning();
+  const email = process.env.SEED_ADMIN_EMAIL;
+  const password = process.env.SEED_ADMIN_PASSWORD;
+
+  if (!email || !password) {
+    throw new Error(
+      "Defina SEED_ADMIN_EMAIL e SEED_ADMIN_PASSWORD no .env antes de rodar o seed — são as credenciais do primeiro login.",
+    );
+  }
+
+  const [owner] = await db
+    .insert(users)
+    .values({ name: "Proprietário", email, passwordHash: hashPassword(password) })
+    .returning({ id: users.id, name: users.name, email: users.email });
   console.log("Usuário criado:", owner);
 }
 
