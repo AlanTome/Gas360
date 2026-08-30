@@ -15,12 +15,12 @@ export default async function LoginPage() {
       <div className="flex flex-col items-center gap-2 text-center sm:items-start sm:text-left">
         <Image src="/logo-icon.png" alt="Paulinho do Gás" width={80} height={80} priority />
         <div>
-          <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-white">
+          <h1 className="text-[28px] leading-tight font-bold tracking-tight text-white">
             PAULINHO
             <br />
             GÁS
           </h1>
-          <p className="mt-1 text-sm font-semibold tracking-wide text-orange-400">
+          <p className="mt-1 text-xs font-normal tracking-wide text-[#298089]">
             ENTREGA RÁPIDA E SEGURA
           </p>
         </div>

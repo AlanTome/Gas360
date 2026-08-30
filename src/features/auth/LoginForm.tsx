@@ -23,9 +23,9 @@ export function LoginForm() {
             id="email"
             name="email"
             type="email"
-            placeholder="E-mail"
+            placeholder="Usuário"
             autoFocus
-            className="h-12 rounded-full border-none bg-white pl-12 text-base text-foreground shadow-md focus-visible:ring-2 focus-visible:ring-sky-400"
+            className="h-12 rounded-full border border-[#bdc3c7] bg-[#f0f3f7] pl-12 text-base text-foreground shadow-md focus-visible:ring-2 focus-visible:ring-[#1a3e6d]/40"
           />
         </div>
         {state.errors?.email && (
@@ -41,7 +41,7 @@ export function LoginForm() {
             name="password"
             type={showPassword ? "text" : "password"}
             placeholder="Senha"
-            className="h-12 rounded-full border-none bg-white pr-12 pl-12 text-base text-foreground shadow-md focus-visible:ring-2 focus-visible:ring-sky-400"
+            className="h-12 rounded-full border border-[#bdc3c7] bg-[#f0f3f7] pr-12 pl-12 text-base text-foreground shadow-md focus-visible:ring-2 focus-visible:ring-[#1a3e6d]/40"
           />
           <button
             type="button"
@@ -60,7 +60,7 @@ export function LoginForm() {
       <Button
         type="submit"
         disabled={isPending}
-        className="h-12 rounded-full bg-[#f88f16] text-base font-semibold text-white shadow-md hover:bg-[#e07f0f]"
+        className="h-12 rounded-full bg-[#e67e22] text-base font-semibold text-white shadow-md hover:bg-[#d16f1a]"
       >
         {isPending ? "Entrando..." : "Confirmar"}
       </Button>
