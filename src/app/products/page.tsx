@@ -13,6 +13,7 @@ export default async function ProductsPage() {
         <h1 className="text-2xl font-semibold">Produtos</h1>
         <div className="flex gap-2">
           <Button variant="outline" render={<Link href="/inventory">Ver estoque</Link>} />
+          <Button variant="outline" render={<Link href="/purchases">Ver compras</Link>} />
           <Button render={<Link href="/products/new">Novo produto</Link>} />
         </div>
       </div>

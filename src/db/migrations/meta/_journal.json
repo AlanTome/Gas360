@@ -15,6 +15,13 @@
       "when": 1788105490890,
       "tag": "0001_clean_nighthawk",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1788105928828,
+      "tag": "0002_public_hemingway",
+      "breakpoints": true
     }
   ]
 }
