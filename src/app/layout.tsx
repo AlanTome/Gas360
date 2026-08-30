@@ -21,8 +21,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sistema de Vendas e Registro Mensal",
-  description: "Gestão de vendas, estoque e financeiro da distribuidora",
+  title: "Paulinho do Gás",
+  description: "Gestão de vendas, estoque e financeiro — Paulinho do Gás, entrega rápida e segura",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -39,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
                 <SidebarTrigger />
                 <Separator orientation="vertical" className="h-4" />
-                <span className="font-medium">Sistema de Vendas</span>
+                <span className="font-medium">Paulinho do Gás</span>
               </header>
               <main className="flex flex-1 flex-col">{children}</main>
             </SidebarInset>

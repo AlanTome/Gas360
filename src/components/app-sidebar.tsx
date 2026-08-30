@@ -1,11 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Boxes,
   CreditCard,
-  Flame,
   Home,
   LineChart,
   Package,
@@ -103,12 +103,16 @@ export function AppSidebar() {
               size="lg"
               render={
                 <Link href="/">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                    <Flame className="size-4" />
-                  </div>
+                  <Image
+                    src="/logo-icon.png"
+                    alt=""
+                    width={32}
+                    height={32}
+                    className="size-8 shrink-0"
+                  />
                   <div className="flex flex-col gap-0.5 leading-none group-data-[collapsible=icon]:hidden">
-                    <span className="font-semibold">Sistema de Vendas</span>
-                    <span className="text-xs text-muted-foreground">Distribuidora de gás</span>
+                    <span className="font-semibold">Paulinho do Gás</span>
+                    <span className="text-xs text-muted-foreground">Entrega rápida e segura</span>
                   </div>
                 </Link>
               }
