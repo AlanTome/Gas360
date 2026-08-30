@@ -21,6 +21,7 @@ export function SalesTable({ sales }: SalesTableProps) {
       <TableHeader>
         <TableRow>
           <TableHead>Data</TableHead>
+          <TableHead>Cliente</TableHead>
           <TableHead>Total</TableHead>
           <TableHead>Pagamento</TableHead>
           <TableHead>Status</TableHead>
@@ -33,6 +34,7 @@ export function SalesTable({ sales }: SalesTableProps) {
             <TableCell>
               {new Date(sale.soldAt).toLocaleDateString("pt-BR", { timeZone: "UTC" })}
             </TableCell>
+            <TableCell>{sale.customerName ?? "—"}</TableCell>
             <TableCell className="font-medium">{formatCurrency(sale.totalAmount)}</TableCell>
             <TableCell>{sale.paymentMethodName ?? "—"}</TableCell>
             <TableCell>

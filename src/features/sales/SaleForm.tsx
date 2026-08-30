@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -30,16 +31,22 @@ type SaleFormPaymentMethod = {
   name: string;
 };
 
+type SaleFormCustomer = {
+  id: number;
+  name: string;
+};
+
 type SaleFormProps = {
   products: SaleFormProduct[];
   paymentMethods: SaleFormPaymentMethod[];
+  customers: SaleFormCustomer[];
 };
 
 type SaleFormItemWithName = SaleFormItem & { productName: string };
 
 const initialState: SaleFormState = {};
 
-export function SaleForm({ products, paymentMethods }: SaleFormProps) {
+export function SaleForm({ products, paymentMethods, customers }: SaleFormProps) {
   const [state, formAction, isPending] = useActionState(createSale, initialState);
   const [items, setItems] = useState<SaleFormItemWithName[]>([]);
   const [productId, setProductId] = useState("");
@@ -95,6 +102,30 @@ export function SaleForm({ products, paymentMethods }: SaleFormProps) {
         <Input id="soldAt" name="soldAt" type="date" defaultValue={todayDateInputValue()} />
         {state.errors?.soldAt && (
           <p className="text-sm text-destructive">{state.errors.soldAt[0]}</p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <Label htmlFor="customerId">Cliente (opcional)</Label>
+          <Link href="/customers/new" target="_blank" className="text-sm text-primary underline">
+            + Novo cliente
+          </Link>
+        </div>
+        <Select name="customerId">
+          <SelectTrigger id="customerId" className="w-full">
+            <SelectValue placeholder="Sem cliente / balcão" />
+          </SelectTrigger>
+          <SelectContent>
+            {customers.map((customer) => (
+              <SelectItem key={customer.id} value={String(customer.id)}>
+                {customer.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {state.errors?.customerId && (
+          <p className="text-sm text-destructive">{state.errors.customerId[0]}</p>
         )}
       </div>
 

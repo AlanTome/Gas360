@@ -49,4 +49,45 @@ describe("saleFormSchema", () => {
 
     expect(result.success).toBe(false);
   });
+
+  it("aceita venda sem cliente (customerId ausente)", () => {
+    const result = saleFormSchema.safeParse({
+      soldAt: "2026-08-30",
+      paymentMethodId: "1",
+      items: JSON.stringify([{ productId: 1, quantity: 1, unitPrice: 10 }]),
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.customerId).toBeUndefined();
+    }
+  });
+
+  it("aceita venda sem cliente quando customerId vem null (caso real do FormData sem Select selecionado)", () => {
+    const result = saleFormSchema.safeParse({
+      soldAt: "2026-08-30",
+      paymentMethodId: "1",
+      customerId: null,
+      items: JSON.stringify([{ productId: 1, quantity: 1, unitPrice: 10 }]),
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.customerId).toBeUndefined();
+    }
+  });
+
+  it("aceita venda com cliente informado", () => {
+    const result = saleFormSchema.safeParse({
+      soldAt: "2026-08-30",
+      paymentMethodId: "1",
+      customerId: "3",
+      items: JSON.stringify([{ productId: 1, quantity: 1, unitPrice: 10 }]),
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.customerId).toBe(3);
+    }
+  });
 });

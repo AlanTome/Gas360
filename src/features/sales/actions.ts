@@ -30,6 +30,7 @@ export async function createSale(
   const result = saleFormSchema.safeParse({
     soldAt: formData.get("soldAt"),
     paymentMethodId: formData.get("paymentMethodId"),
+    customerId: formData.get("customerId"),
     items: formData.get("items"),
   });
 
@@ -59,6 +60,7 @@ export async function createSale(
         .values({
           totalAmount: totalAmount.toFixed(2),
           soldAt: result.data.soldAt,
+          customerId: result.data.customerId ?? null,
           userId,
         })
         .returning();

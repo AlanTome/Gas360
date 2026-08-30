@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cancelSale } from "@/features/sales/actions";
 import { getSaleById, getSaleItems, getSalePayment } from "@/features/sales/queries";
+import { getCustomerById } from "@/features/customers/queries";
 import { formatCurrency } from "@/utils/format-currency";
 
 type SaleDetailsPageProps = {
@@ -20,9 +21,10 @@ export default async function SaleDetailsPage({ params }: SaleDetailsPageProps) 
     notFound();
   }
 
-  const [items, payment] = await Promise.all([
+  const [items, payment, customer] = await Promise.all([
     getSaleItems(sale.id),
     getSalePayment(sale.id),
+    sale.customerId ? getCustomerById(sale.customerId) : Promise.resolve(undefined),
   ]);
 
   return (
@@ -33,6 +35,13 @@ export default async function SaleDetailsPage({ params }: SaleDetailsPageProps) 
           <p className="text-muted-foreground">
             {new Date(sale.soldAt).toLocaleDateString("pt-BR", { timeZone: "UTC" })} — {payment?.paymentMethodName}
           </p>
+          {customer && (
+            <p className="text-muted-foreground">
+              Cliente: {customer.name}
+              {customer.phone ? ` — ${customer.phone}` : ""}
+              {customer.address ? ` — ${customer.address}` : ""}
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-3">
           <Badge variant={sale.status === "completed" ? "default" : "secondary"}>

@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 
 import { db } from "@/db/client";
-import { paymentMethods, products, saleItems, salePayments, sales } from "@/db/schema";
+import { customers, paymentMethods, products, saleItems, salePayments, sales } from "@/db/schema";
 
 export async function getSales() {
   return db
@@ -11,10 +11,12 @@ export async function getSales() {
       totalAmount: sales.totalAmount,
       soldAt: sales.soldAt,
       paymentMethodName: paymentMethods.name,
+      customerName: customers.name,
     })
     .from(sales)
     .leftJoin(salePayments, eq(salePayments.saleId, sales.id))
     .leftJoin(paymentMethods, eq(paymentMethods.id, salePayments.paymentMethodId))
+    .leftJoin(customers, eq(customers.id, sales.customerId))
     .orderBy(desc(sales.soldAt), desc(sales.id));
 }
 

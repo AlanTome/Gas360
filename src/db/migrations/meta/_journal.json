@@ -36,6 +36,13 @@
       "when": 1788106989772,
       "tag": "0004_supreme_meteorite",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1788109749394,
+      "tag": "0005_cuddly_redwing",
+      "breakpoints": true
     }
   ]
 }

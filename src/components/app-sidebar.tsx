@@ -12,6 +12,7 @@ import {
   Receipt,
   ShoppingCart,
   Truck,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -44,6 +45,7 @@ const operationsItems: NavItem[] = [
 ];
 
 const registryItems: NavItem[] = [
+  { href: "/customers", label: "Clientes", icon: Users },
   { href: "/products", label: "Produtos", icon: Package },
   { href: "/inventory", label: "Estoque", icon: Boxes },
   { href: "/payment-methods", label: "Formas de pagamento", icon: CreditCard },

@@ -1,0 +1,72 @@
+"use client";
+
+import { useActionState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+import type { CustomerFormState } from "./actions";
+
+type CustomerFormValues = {
+  name: string;
+  phone: string | null;
+  address: string | null;
+  cpf: string | null;
+};
+
+type CustomerFormProps = {
+  action: (state: CustomerFormState, formData: FormData) => Promise<CustomerFormState>;
+  customer?: CustomerFormValues;
+  submitLabel: string;
+};
+
+const initialState: CustomerFormState = {};
+
+export function CustomerForm({ action, customer, submitLabel }: CustomerFormProps) {
+  const [state, formAction, isPending] = useActionState(action, initialState);
+
+  return (
+    <form action={formAction} className="flex max-w-md flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="name">Nome</Label>
+        <Input id="name" name="name" defaultValue={customer?.name} placeholder="Nome do cliente" />
+        {state.errors?.name && <p className="text-sm text-destructive">{state.errors.name[0]}</p>}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="phone">Telefone (opcional)</Label>
+        <Input
+          id="phone"
+          name="phone"
+          defaultValue={customer?.phone ?? ""}
+          placeholder="(00) 00000-0000"
+        />
+        {state.errors?.phone && <p className="text-sm text-destructive">{state.errors.phone[0]}</p>}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="address">Endereço (opcional)</Label>
+        <Input
+          id="address"
+          name="address"
+          defaultValue={customer?.address ?? ""}
+          placeholder="Rua, número, bairro"
+        />
+        {state.errors?.address && (
+          <p className="text-sm text-destructive">{state.errors.address[0]}</p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="cpf">CPF (opcional)</Label>
+        <Input id="cpf" name="cpf" defaultValue={customer?.cpf ?? ""} placeholder="000.000.000-00" />
+        {state.errors?.cpf && <p className="text-sm text-destructive">{state.errors.cpf[0]}</p>}
+      </div>
+
+      <Button type="submit" disabled={isPending}>
+        {isPending ? "Salvando..." : submitLabel}
+      </Button>
+    </form>
+  );
+}

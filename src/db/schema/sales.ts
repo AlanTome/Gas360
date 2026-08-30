@@ -1,5 +1,6 @@
 import { date, integer, numeric, pgEnum, pgTable, serial, timestamp } from "drizzle-orm/pg-core";
 
+import { customers } from "./customers";
 import { paymentMethods } from "./payment-methods";
 import { products } from "./products";
 import { users } from "./users";
@@ -11,6 +12,7 @@ export const sales = pgTable("sales", {
   status: saleStatusEnum("status").notNull().default("completed"),
   totalAmount: numeric("total_amount", { precision: 12, scale: 2 }).notNull(),
   soldAt: date("sold_at", { mode: "string" }).notNull(),
+  customerId: integer("customer_id").references(() => customers.id),
   userId: integer("user_id")
     .notNull()
     .references(() => users.id),

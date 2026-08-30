@@ -9,6 +9,20 @@ const saleItemSchema = z.object({
 export const saleFormSchema = z.object({
   soldAt: z.string().trim().min(1, "Informe a data da venda"),
   paymentMethodId: z.coerce.number().int().positive("Selecione a forma de pagamento"),
+  customerId: z
+    .string()
+    .trim()
+    .nullish()
+    .transform((value) => (value ? value : undefined))
+    .transform((value, ctx) => {
+      if (value === undefined) return undefined;
+      const parsed = Number(value);
+      if (!Number.isInteger(parsed) || parsed <= 0) {
+        ctx.addIssue({ code: "custom", message: "Cliente inválido" });
+        return z.NEVER;
+      }
+      return parsed;
+    }),
   items: z.string().transform((value, ctx) => {
     let parsed: unknown;
     try {
