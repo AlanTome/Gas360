@@ -13,6 +13,7 @@ export default async function SalesPage() {
         <h1 className="text-2xl font-semibold">Vendas</h1>
         <div className="flex gap-2">
           <Button variant="outline" render={<Link href="/payment-methods">Formas de pagamento</Link>} />
+          <Button variant="outline" render={<Link href="/expenses">Despesas</Link>} />
           <Button render={<Link href="/sales/new">Nova venda</Link>} />
         </div>
       </div>

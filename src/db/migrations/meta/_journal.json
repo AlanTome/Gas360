@@ -29,6 +29,13 @@
       "when": 1788106515011,
       "tag": "0003_tan_frightful_four",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1788106989772,
+      "tag": "0004_supreme_meteorite",
+      "breakpoints": true
     }
   ]
 }
