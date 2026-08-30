@@ -47,7 +47,7 @@ export function LoginForm() {
           <button
             type="button"
             onClick={() => setShowPassword((value) => !value)}
-            className="absolute top-1/2 right-4 -translate-y-1/2 text-muted-foreground sm:right-5"
+            className="absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-muted-foreground sm:right-5"
             aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
           >
             {showPassword ? (
@@ -62,7 +62,7 @@ export function LoginForm() {
         )}
       </div>
 
-      <label className="flex items-center gap-2 px-1 text-sm text-white/80 select-none">
+      <label className="flex cursor-pointer items-center gap-2 px-1 text-sm text-white/80 select-none">
         <Checkbox name="remember" defaultChecked className="border-white/60 bg-white/10" />
         Lembrar de mim
       </label>
