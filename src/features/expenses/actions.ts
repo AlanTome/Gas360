@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 
 import { db } from "@/db/client";
 import { expenses } from "@/db/schema";
+import { logAudit } from "@/lib/audit";
 import { getCurrentUserId } from "@/lib/current-user";
 import { redirectWithToast } from "@/lib/redirect-with-toast";
 
@@ -30,11 +31,22 @@ export async function createExpense(
 
   const userId = await getCurrentUserId();
 
-  await db.insert(expenses).values({
-    description: result.data.description,
-    amount: result.data.amount.toFixed(2),
-    expenseDate: result.data.expenseDate,
+  const [inserted] = await db
+    .insert(expenses)
+    .values({
+      description: result.data.description,
+      amount: result.data.amount.toFixed(2),
+      expenseDate: result.data.expenseDate,
+      userId,
+    })
+    .returning();
+
+  await logAudit({
     userId,
+    action: "create",
+    entityType: "expense",
+    entityId: inserted.id,
+    description: `Despesa "${result.data.description}" cadastrada`,
   });
 
   revalidatePath("/expenses");
@@ -57,6 +69,8 @@ export async function updateExpense(
     return { errors: result.error.flatten().fieldErrors as Record<string, string[]> };
   }
 
+  const userId = await getCurrentUserId();
+
   await db
     .update(expenses)
     .set({
@@ -66,13 +80,33 @@ export async function updateExpense(
     })
     .where(eq(expenses.id, id));
 
+  await logAudit({
+    userId,
+    action: "update",
+    entityType: "expense",
+    entityId: id,
+    description: `Despesa "${result.data.description}" atualizada`,
+  });
+
   revalidatePath("/expenses");
   revalidatePath("/finance");
   redirectWithToast("/expenses", "Despesa atualizada com sucesso!");
 }
 
-export async function setExpenseActive(id: number, active: boolean): Promise<void> {
+export async function setExpenseActive(
+  id: number,
+  active: boolean,
+  description: string,
+): Promise<void> {
+  const userId = await getCurrentUserId();
   await db.update(expenses).set({ active }).where(eq(expenses.id, id));
+  await logAudit({
+    userId,
+    action: active ? "activate" : "deactivate",
+    entityType: "expense",
+    entityId: id,
+    description: `Despesa "${description}" ${active ? "reativada" : "inativada"}`,
+  });
   revalidatePath("/expenses");
   revalidatePath("/finance");
 }

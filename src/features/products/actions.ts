@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 
 import { db } from "@/db/client";
 import { inventoryMovements, products } from "@/db/schema";
+import { logAudit } from "@/lib/audit";
 import { getCurrentUserId } from "@/lib/current-user";
 import { redirectWithToast } from "@/lib/redirect-with-toast";
 
@@ -48,6 +49,7 @@ export async function createProduct(
   }
 
   const initialQuantity = parsed.data.initialQuantity;
+  const userId = await getCurrentUserId();
 
   await db.transaction(async (tx) => {
     const [inserted] = await tx
@@ -62,7 +64,6 @@ export async function createProduct(
       .returning();
 
     if (initialQuantity) {
-      const userId = await getCurrentUserId();
       await tx.insert(inventoryMovements).values({
         productId: inserted.id,
         type: "adjustment",
@@ -71,6 +72,17 @@ export async function createProduct(
         userId,
       });
     }
+
+    await logAudit(
+      {
+        userId,
+        action: "create",
+        entityType: "product",
+        entityId: inserted.id,
+        description: `Produto "${parsed.data.name}" cadastrado`,
+      },
+      tx,
+    );
   });
 
   revalidatePath("/products");
@@ -88,6 +100,8 @@ export async function updateProduct(
     return { errors: parsed.errors };
   }
 
+  const userId = await getCurrentUserId();
+
   await db
     .update(products)
     .set({
@@ -99,11 +113,27 @@ export async function updateProduct(
     })
     .where(eq(products.id, id));
 
+  await logAudit({
+    userId,
+    action: "update",
+    entityType: "product",
+    entityId: id,
+    description: `Produto "${parsed.data.name}" atualizado`,
+  });
+
   revalidatePath("/products");
   redirectWithToast("/products", "Produto atualizado com sucesso!");
 }
 
-export async function setProductActive(id: number, active: boolean): Promise<void> {
+export async function setProductActive(id: number, active: boolean, name: string): Promise<void> {
+  const userId = await getCurrentUserId();
   await db.update(products).set({ active }).where(eq(products.id, id));
+  await logAudit({
+    userId,
+    action: active ? "activate" : "deactivate",
+    entityType: "product",
+    entityId: id,
+    description: `Produto "${name}" ${active ? "ativado" : "inativado"}`,
+  });
   revalidatePath("/products");
 }

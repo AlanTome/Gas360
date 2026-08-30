@@ -53,7 +53,7 @@ export function PaymentMethodsTable({ paymentMethods }: PaymentMethodsTableProps
               />
               {method.active ? (
                 <ConfirmActionButton
-                  action={setPaymentMethodActive.bind(null, method.id, false)}
+                  action={setPaymentMethodActive.bind(null, method.id, false, method.name)}
                   label="Inativar"
                   title={`Inativar ${method.name}?`}
                   description="A forma de pagamento deixa de aparecer para seleção em novas vendas. Você pode reativar quando quiser."
@@ -62,7 +62,7 @@ export function PaymentMethodsTable({ paymentMethods }: PaymentMethodsTableProps
                 />
               ) : (
                 <ActionButton
-                  action={setPaymentMethodActive.bind(null, method.id, true)}
+                  action={setPaymentMethodActive.bind(null, method.id, true, method.name)}
                   label="Ativar"
                   successMessage="Forma de pagamento ativada."
                 />

@@ -1,0 +1,40 @@
+import { ListFilters } from "@/components/list-filters";
+import { TablePagination } from "@/components/table-pagination";
+import { AuditLogTable } from "@/features/audit/AuditLogTable";
+import { getAuditLogs } from "@/features/audit/queries";
+import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
+
+export const dynamic = "force-dynamic";
+
+type AuditPageProps = {
+  searchParams: Promise<{ page?: string; pageSize?: string; q?: string }>;
+};
+
+export default async function AuditPage({ searchParams }: AuditPageProps) {
+  const { page: pageParam, pageSize: pageSizeParam, q } = await searchParams;
+  const page = parsePageParam(pageParam);
+  const pageSize = parsePageSizeParam(pageSizeParam);
+  const search = parseSearchParam(q);
+  const { items: logs, totalCount } = await getAuditLogs(page, pageSize, search);
+
+  return (
+    <div className="flex flex-col gap-6 p-8">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">Auditoria</h1>
+      </div>
+      <ListFilters
+        basePath="/audit"
+        searchPlaceholder="Buscar por descrição ou usuário..."
+        currentSearch={search ?? ""}
+        currentPageSize={pageSize}
+      />
+      <AuditLogTable logs={logs} search={search} />
+      <TablePagination
+        page={page}
+        totalPages={getTotalPages(totalCount, pageSize)}
+        basePath="/audit"
+        extraParams={{ q: search, pageSize: String(pageSize) }}
+      />
+    </div>
+  );
+}

@@ -12,8 +12,10 @@ import {
   salePayments,
   sales,
 } from "@/db/schema";
+import { logAudit } from "@/lib/audit";
 import { getCurrentUserId } from "@/lib/current-user";
 import { redirectWithToast } from "@/lib/redirect-with-toast";
+import { formatCurrency } from "@/utils/format-currency";
 
 import { saleFormSchema } from "./schema";
 
@@ -115,6 +117,17 @@ export async function createSale(
         amount: totalAmount.toFixed(2),
         feeAmount: feeAmount > 0 ? feeAmount.toFixed(2) : null,
       });
+
+      await logAudit(
+        {
+          userId,
+          action: "create",
+          entityType: "sale",
+          entityId: sale.id,
+          description: `Venda #${sale.id} registrada (${formatCurrency(totalAmount)})`,
+        },
+        tx,
+      );
     });
   } catch (error) {
     if (error instanceof InsufficientStockError) {
@@ -154,6 +167,17 @@ export async function cancelSale(id: number): Promise<void> {
     }
 
     await tx.update(sales).set({ status: "cancelled" }).where(eq(sales.id, id));
+
+    await logAudit(
+      {
+        userId,
+        action: "cancel",
+        entityType: "sale",
+        entityId: id,
+        description: `Venda #${id} cancelada`,
+      },
+      tx,
+    );
   });
 
   revalidatePath("/sales");

@@ -1,9 +1,11 @@
 "use server";
 
+import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import { db } from "@/db/client";
-import { inventoryMovements } from "@/db/schema";
+import { inventoryMovements, products } from "@/db/schema";
+import { logAudit } from "@/lib/audit";
 import { getCurrentUserId } from "@/lib/current-user";
 import { redirectWithToast } from "@/lib/redirect-with-toast";
 
@@ -38,6 +40,19 @@ export async function createInventoryAdjustment(
     quantity: signedQuantity,
     reason: result.data.reason,
     userId,
+  });
+
+  const [product] = await db
+    .select({ name: products.name })
+    .from(products)
+    .where(eq(products.id, result.data.productId));
+
+  await logAudit({
+    userId,
+    action: "update",
+    entityType: "inventory_movement",
+    entityId: result.data.productId,
+    description: `Ajuste de estoque em "${product?.name ?? "produto"}": ${signedQuantity > 0 ? "+" : ""}${signedQuantity} (${result.data.reason})`,
   });
 
   revalidatePath("/inventory");

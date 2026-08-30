@@ -50,6 +50,13 @@
       "when": 1788114460853,
       "tag": "0006_free_the_spike",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1788115712395,
+      "tag": "0007_futuristic_leader",
+      "breakpoints": true
     }
   ]
 }

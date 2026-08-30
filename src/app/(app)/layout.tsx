@@ -31,7 +31,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               </Button>
             </form>
           </header>
-          <main className="flex flex-1 flex-col">{children}</main>
+          <div className="flex flex-1 flex-col">{children}</div>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

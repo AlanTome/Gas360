@@ -63,7 +63,7 @@ export function ExpensesTable({ expenses, search }: ExpensesTableProps) {
               />
               {expense.active ? (
                 <ConfirmActionButton
-                  action={setExpenseActive.bind(null, expense.id, false)}
+                  action={setExpenseActive.bind(null, expense.id, false, expense.description)}
                   label="Inativar"
                   title="Inativar esta despesa?"
                   description="A despesa deixa de entrar nos cálculos financeiros do período. Você pode reativar quando quiser."
@@ -72,7 +72,7 @@ export function ExpensesTable({ expenses, search }: ExpensesTableProps) {
                 />
               ) : (
                 <ActionButton
-                  action={setExpenseActive.bind(null, expense.id, true)}
+                  action={setExpenseActive.bind(null, expense.id, true, expense.description)}
                   label="Ativar"
                   successMessage="Despesa ativada."
                 />

@@ -5,8 +5,10 @@ import { revalidatePath } from "next/cache";
 
 import { db } from "@/db/client";
 import { inventoryMovements, products, purchaseItems, purchases } from "@/db/schema";
+import { logAudit } from "@/lib/audit";
 import { getCurrentUserId } from "@/lib/current-user";
 import { redirectWithToast } from "@/lib/redirect-with-toast";
+import { formatCurrency } from "@/utils/format-currency";
 
 import { purchaseFormSchema } from "./schema";
 
@@ -67,6 +69,17 @@ export async function createPurchase(
         .set({ costPrice: item.unitCost.toFixed(2) })
         .where(eq(products.id, item.productId));
     }
+
+    await logAudit(
+      {
+        userId,
+        action: "create",
+        entityType: "purchase",
+        entityId: purchase.id,
+        description: `Compra de ${result.data.supplierName} registrada (${formatCurrency(totalCost)})`,
+      },
+      tx,
+    );
   });
 
   revalidatePath("/purchases");

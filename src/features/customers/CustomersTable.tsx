@@ -61,7 +61,7 @@ export function CustomersTable({ customers, search }: CustomersTableProps) {
               />
               {customer.active ? (
                 <ConfirmActionButton
-                  action={setCustomerActive.bind(null, customer.id, false)}
+                  action={setCustomerActive.bind(null, customer.id, false, customer.name)}
                   label="Inativar"
                   title={`Inativar ${customer.name}?`}
                   description="O cliente deixa de aparecer para seleção em novas vendas. Você pode reativar quando quiser."
@@ -70,7 +70,7 @@ export function CustomersTable({ customers, search }: CustomersTableProps) {
                 />
               ) : (
                 <ActionButton
-                  action={setCustomerActive.bind(null, customer.id, true)}
+                  action={setCustomerActive.bind(null, customer.id, true, customer.name)}
                   label="Ativar"
                   successMessage="Cliente ativado."
                 />

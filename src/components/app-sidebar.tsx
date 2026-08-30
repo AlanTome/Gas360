@@ -7,6 +7,7 @@ import {
   Boxes,
   CreditCard,
   FileText,
+  History,
   Home,
   LineChart,
   Package,
@@ -53,6 +54,8 @@ const registryItems: NavItem[] = [
   { href: "/payment-methods", label: "Formas de pagamento", icon: CreditCard },
   { href: "/expenses", label: "Despesas", icon: Receipt },
 ];
+
+const systemItems: NavItem[] = [{ href: "/audit", label: "Auditoria", icon: History }];
 
 function isActivePath(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
@@ -127,6 +130,7 @@ export function AppSidebar() {
         <NavGroup label="Visão geral" items={overviewItems} pathname={pathname} />
         <NavGroup label="Operações" items={operationsItems} pathname={pathname} />
         <NavGroup label="Cadastros" items={registryItems} pathname={pathname} />
+        <NavGroup label="Sistema" items={systemItems} pathname={pathname} />
       </SidebarContent>
     </Sidebar>
   );

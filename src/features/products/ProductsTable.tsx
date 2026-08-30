@@ -69,7 +69,7 @@ export function ProductsTable({ products, search }: ProductsTableProps) {
               />
               {product.active ? (
                 <ConfirmActionButton
-                  action={setProductActive.bind(null, product.id, false)}
+                  action={setProductActive.bind(null, product.id, false, product.name)}
                   label="Inativar"
                   title={`Inativar ${product.name}?`}
                   description="O produto deixa de aparecer para venda, compra e ajuste de estoque. Você pode reativar quando quiser."
@@ -78,7 +78,7 @@ export function ProductsTable({ products, search }: ProductsTableProps) {
                 />
               ) : (
                 <ActionButton
-                  action={setProductActive.bind(null, product.id, true)}
+                  action={setProductActive.bind(null, product.id, true, product.name)}
                   label="Ativar"
                   successMessage="Produto ativado."
                 />

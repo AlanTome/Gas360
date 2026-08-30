@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 
 import { db } from "@/db/client";
 import { customers } from "@/db/schema";
+import { logAudit } from "@/lib/audit";
+import { getCurrentUserId } from "@/lib/current-user";
 import { redirectWithToast } from "@/lib/redirect-with-toast";
 
 import { customerFormSchema } from "./schema";
@@ -28,11 +30,24 @@ export async function createCustomer(
     return { errors: result.error.flatten().fieldErrors as Record<string, string[]> };
   }
 
-  await db.insert(customers).values({
-    name: result.data.name,
-    phone: result.data.phone ?? null,
-    address: result.data.address ?? null,
-    cpf: result.data.cpf ?? null,
+  const userId = await getCurrentUserId();
+
+  const [inserted] = await db
+    .insert(customers)
+    .values({
+      name: result.data.name,
+      phone: result.data.phone ?? null,
+      address: result.data.address ?? null,
+      cpf: result.data.cpf ?? null,
+    })
+    .returning();
+
+  await logAudit({
+    userId,
+    action: "create",
+    entityType: "customer",
+    entityId: inserted.id,
+    description: `Cliente "${result.data.name}" cadastrado`,
   });
 
   revalidatePath("/customers");
@@ -56,6 +71,8 @@ export async function updateCustomer(
     return { errors: result.error.flatten().fieldErrors as Record<string, string[]> };
   }
 
+  const userId = await getCurrentUserId();
+
   await db
     .update(customers)
     .set({
@@ -66,11 +83,27 @@ export async function updateCustomer(
     })
     .where(eq(customers.id, id));
 
+  await logAudit({
+    userId,
+    action: "update",
+    entityType: "customer",
+    entityId: id,
+    description: `Cliente "${result.data.name}" atualizado`,
+  });
+
   revalidatePath("/customers");
   redirectWithToast("/customers", "Cliente atualizado com sucesso!");
 }
 
-export async function setCustomerActive(id: number, active: boolean): Promise<void> {
+export async function setCustomerActive(id: number, active: boolean, name: string): Promise<void> {
+  const userId = await getCurrentUserId();
   await db.update(customers).set({ active }).where(eq(customers.id, id));
+  await logAudit({
+    userId,
+    action: active ? "activate" : "deactivate",
+    entityType: "customer",
+    entityId: id,
+    description: `Cliente "${name}" ${active ? "ativado" : "inativado"}`,
+  });
   revalidatePath("/customers");
 }
