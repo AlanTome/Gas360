@@ -19,12 +19,17 @@ import type { getProductsWithStock } from "./queries";
 
 type ProductsTableProps = {
   products: Awaited<ReturnType<typeof getProductsWithStock>>["items"];
+  search?: string;
 };
 
-export function ProductsTable({ products }: ProductsTableProps) {
+export function ProductsTable({ products, search }: ProductsTableProps) {
   if (products.length === 0) {
     return (
-      <p className="text-muted-foreground">Nenhum produto cadastrado ainda.</p>
+      <p className="text-muted-foreground">
+        {search
+          ? `Nenhum produto encontrado para "${search}".`
+          : "Nenhum produto cadastrado ainda."}
+      </p>
     );
   }
 

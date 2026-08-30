@@ -1,21 +1,24 @@
 import Link from "next/link";
 
+import { ListFilters } from "@/components/list-filters";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { SalesTable } from "@/features/sales/SalesTable";
 import { getSales } from "@/features/sales/queries";
-import { DEFAULT_PAGE_SIZE, getTotalPages, parsePageParam } from "@/utils/pagination";
+import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";
 
 type SalesPageProps = {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; pageSize?: string; q?: string }>;
 };
 
 export default async function SalesPage({ searchParams }: SalesPageProps) {
-  const { page: pageParam } = await searchParams;
+  const { page: pageParam, pageSize: pageSizeParam, q } = await searchParams;
   const page = parsePageParam(pageParam);
-  const { items: sales, totalCount } = await getSales(page, DEFAULT_PAGE_SIZE);
+  const pageSize = parsePageSizeParam(pageSizeParam);
+  const search = parseSearchParam(q);
+  const { items: sales, totalCount } = await getSales(page, pageSize, search);
 
   return (
     <div className="flex flex-col gap-6 p-8">
@@ -23,11 +26,18 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
         <h1 className="text-2xl font-semibold">Vendas</h1>
         <Button nativeButton={false} render={<Link href="/sales/new">Nova venda</Link>} />
       </div>
-      <SalesTable sales={sales} />
+      <ListFilters
+        basePath="/sales"
+        searchPlaceholder="Buscar por cliente..."
+        currentSearch={search ?? ""}
+        currentPageSize={pageSize}
+      />
+      <SalesTable sales={sales} search={search} />
       <TablePagination
         page={page}
-        totalPages={getTotalPages(totalCount, DEFAULT_PAGE_SIZE)}
+        totalPages={getTotalPages(totalCount, pageSize)}
         basePath="/sales"
+        extraParams={{ q: search, pageSize: String(pageSize) }}
       />
     </div>
   );

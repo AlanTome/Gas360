@@ -12,6 +12,7 @@ type TablePaginationProps = {
   page: number;
   totalPages: number;
   basePath: string;
+  extraParams?: Record<string, string | undefined>;
 };
 
 function getPageNumbers(current: number, total: number): Array<number | "ellipsis"> {
@@ -28,10 +29,19 @@ function getPageNumbers(current: number, total: number): Array<number | "ellipsi
   return range;
 }
 
-export function TablePagination({ page, totalPages, basePath }: TablePaginationProps) {
+export function TablePagination({ page, totalPages, basePath, extraParams }: TablePaginationProps) {
   if (totalPages <= 1) return null;
 
-  const hrefFor = (targetPage: number) => (targetPage === 1 ? basePath : `${basePath}?page=${targetPage}`);
+  const hrefFor = (targetPage: number) => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(extraParams ?? {})) {
+      if (value) params.set(key, value);
+    }
+    if (targetPage !== 1) params.set("page", String(targetPage));
+    const query = params.toString();
+    return query ? `${basePath}?${query}` : basePath;
+  };
+
   const pageNumbers = getPageNumbers(page, totalPages);
 
   return (

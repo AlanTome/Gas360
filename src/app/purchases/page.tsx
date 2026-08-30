@@ -1,21 +1,24 @@
 import Link from "next/link";
 
+import { ListFilters } from "@/components/list-filters";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { PurchasesTable } from "@/features/purchases/PurchasesTable";
 import { getPurchases } from "@/features/purchases/queries";
-import { DEFAULT_PAGE_SIZE, getTotalPages, parsePageParam } from "@/utils/pagination";
+import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";
 
 type PurchasesPageProps = {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; pageSize?: string; q?: string }>;
 };
 
 export default async function PurchasesPage({ searchParams }: PurchasesPageProps) {
-  const { page: pageParam } = await searchParams;
+  const { page: pageParam, pageSize: pageSizeParam, q } = await searchParams;
   const page = parsePageParam(pageParam);
-  const { items: purchases, totalCount } = await getPurchases(page, DEFAULT_PAGE_SIZE);
+  const pageSize = parsePageSizeParam(pageSizeParam);
+  const search = parseSearchParam(q);
+  const { items: purchases, totalCount } = await getPurchases(page, pageSize, search);
 
   return (
     <div className="flex flex-col gap-6 p-8">
@@ -23,11 +26,18 @@ export default async function PurchasesPage({ searchParams }: PurchasesPageProps
         <h1 className="text-2xl font-semibold">Compras</h1>
         <Button nativeButton={false} render={<Link href="/purchases/new">Nova compra</Link>} />
       </div>
-      <PurchasesTable purchases={purchases} />
+      <ListFilters
+        basePath="/purchases"
+        searchPlaceholder="Buscar por fornecedor..."
+        currentSearch={search ?? ""}
+        currentPageSize={pageSize}
+      />
+      <PurchasesTable purchases={purchases} search={search} />
       <TablePagination
         page={page}
-        totalPages={getTotalPages(totalCount, DEFAULT_PAGE_SIZE)}
+        totalPages={getTotalPages(totalCount, pageSize)}
         basePath="/purchases"
+        extraParams={{ q: search, pageSize: String(pageSize) }}
       />
     </div>
   );

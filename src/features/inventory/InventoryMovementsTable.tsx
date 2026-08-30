@@ -19,11 +19,18 @@ const movementTypeLabels: Record<string, string> = {
 
 type InventoryMovementsTableProps = {
   movements: Awaited<ReturnType<typeof getInventoryMovements>>["items"];
+  search?: string;
 };
 
-export function InventoryMovementsTable({ movements }: InventoryMovementsTableProps) {
+export function InventoryMovementsTable({ movements, search }: InventoryMovementsTableProps) {
   if (movements.length === 0) {
-    return <p className="text-muted-foreground">Nenhuma movimentação registrada ainda.</p>;
+    return (
+      <p className="text-muted-foreground">
+        {search
+          ? `Nenhuma movimentação encontrada para "${search}".`
+          : "Nenhuma movimentação registrada ainda."}
+      </p>
+    );
   }
 
   return (

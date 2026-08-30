@@ -8,11 +8,16 @@ import type { getPurchases } from "./queries";
 
 type PurchasesTableProps = {
   purchases: Awaited<ReturnType<typeof getPurchases>>["items"];
+  search?: string;
 };
 
-export function PurchasesTable({ purchases }: PurchasesTableProps) {
+export function PurchasesTable({ purchases, search }: PurchasesTableProps) {
   if (purchases.length === 0) {
-    return <p className="text-muted-foreground">Nenhuma compra registrada ainda.</p>;
+    return (
+      <p className="text-muted-foreground">
+        {search ? `Nenhuma compra encontrada para "${search}".` : "Nenhuma compra registrada ainda."}
+      </p>
+    );
   }
 
   return (

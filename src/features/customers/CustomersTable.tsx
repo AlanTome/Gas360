@@ -18,11 +18,16 @@ import type { getCustomers } from "./queries";
 
 type CustomersTableProps = {
   customers: Awaited<ReturnType<typeof getCustomers>>["items"];
+  search?: string;
 };
 
-export function CustomersTable({ customers }: CustomersTableProps) {
+export function CustomersTable({ customers, search }: CustomersTableProps) {
   if (customers.length === 0) {
-    return <p className="text-muted-foreground">Nenhum cliente cadastrado ainda.</p>;
+    return (
+      <p className="text-muted-foreground">
+        {search ? `Nenhum cliente encontrado para "${search}".` : "Nenhum cliente cadastrado ainda."}
+      </p>
+    );
   }
 
   return (

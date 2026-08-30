@@ -9,11 +9,16 @@ import type { getSales } from "./queries";
 
 type SalesTableProps = {
   sales: Awaited<ReturnType<typeof getSales>>["items"];
+  search?: string;
 };
 
-export function SalesTable({ sales }: SalesTableProps) {
+export function SalesTable({ sales, search }: SalesTableProps) {
   if (sales.length === 0) {
-    return <p className="text-muted-foreground">Nenhuma venda registrada ainda.</p>;
+    return (
+      <p className="text-muted-foreground">
+        {search ? `Nenhuma venda encontrada para "${search}".` : "Nenhuma venda registrada ainda."}
+      </p>
+    );
   }
 
   return (

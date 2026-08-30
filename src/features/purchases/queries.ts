@@ -1,12 +1,15 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq, ilike, sql } from "drizzle-orm";
 
 import { db } from "@/db/client";
 import { products, purchaseItems, purchases } from "@/db/schema";
 
-export async function getPurchases(page: number, pageSize: number) {
+export async function getPurchases(page: number, pageSize: number, search?: string) {
+  const filter = search ? ilike(purchases.supplierName, `%${search}%`) : undefined;
+
   const [{ count: totalCount }] = await db
     .select({ count: sql<number>`count(*)`.mapWith(Number) })
-    .from(purchases);
+    .from(purchases)
+    .where(filter);
 
   const items = await db
     .select({
@@ -18,6 +21,7 @@ export async function getPurchases(page: number, pageSize: number) {
     })
     .from(purchases)
     .leftJoin(purchaseItems, eq(purchaseItems.purchaseId, purchases.id))
+    .where(filter)
     .groupBy(purchases.id)
     .orderBy(desc(purchases.purchasedAt), desc(purchases.id))
     .limit(pageSize)

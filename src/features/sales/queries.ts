@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq, ilike, sql } from "drizzle-orm";
 
 import { db } from "@/db/client";
 import { customers, paymentMethods, products, saleItems, salePayments, sales } from "@/db/schema";
@@ -20,12 +20,17 @@ function salesListSelect() {
     .orderBy(desc(sales.soldAt), desc(sales.id));
 }
 
-export async function getSales(page: number, pageSize: number) {
+export async function getSales(page: number, pageSize: number, search?: string) {
+  const filter = search ? ilike(customers.name, `%${search}%`) : undefined;
+
   const [{ count: totalCount }] = await db
     .select({ count: sql<number>`count(*)`.mapWith(Number) })
-    .from(sales);
+    .from(sales)
+    .leftJoin(customers, eq(customers.id, sales.customerId))
+    .where(filter);
 
   const items = await salesListSelect()
+    .where(filter)
     .limit(pageSize)
     .offset((page - 1) * pageSize);
 

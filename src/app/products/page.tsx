@@ -1,21 +1,24 @@
 import Link from "next/link";
 
+import { ListFilters } from "@/components/list-filters";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { ProductsTable } from "@/features/products/ProductsTable";
 import { getProductsWithStock } from "@/features/products/queries";
-import { DEFAULT_PAGE_SIZE, getTotalPages, parsePageParam } from "@/utils/pagination";
+import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";
 
 type ProductsPageProps = {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; pageSize?: string; q?: string }>;
 };
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
-  const { page: pageParam } = await searchParams;
+  const { page: pageParam, pageSize: pageSizeParam, q } = await searchParams;
   const page = parsePageParam(pageParam);
-  const { items: products, totalCount } = await getProductsWithStock(page, DEFAULT_PAGE_SIZE);
+  const pageSize = parsePageSizeParam(pageSizeParam);
+  const search = parseSearchParam(q);
+  const { items: products, totalCount } = await getProductsWithStock(page, pageSize, search);
 
   return (
     <div className="flex flex-col gap-6 p-8">
@@ -23,11 +26,18 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         <h1 className="text-2xl font-semibold">Produtos</h1>
         <Button nativeButton={false} render={<Link href="/products/new">Novo produto</Link>} />
       </div>
-      <ProductsTable products={products} />
+      <ListFilters
+        basePath="/products"
+        searchPlaceholder="Buscar por nome..."
+        currentSearch={search ?? ""}
+        currentPageSize={pageSize}
+      />
+      <ProductsTable products={products} search={search} />
       <TablePagination
         page={page}
-        totalPages={getTotalPages(totalCount, DEFAULT_PAGE_SIZE)}
+        totalPages={getTotalPages(totalCount, pageSize)}
         basePath="/products"
+        extraParams={{ q: search, pageSize: String(pageSize) }}
       />
     </div>
   );

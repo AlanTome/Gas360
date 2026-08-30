@@ -1,21 +1,24 @@
 import Link from "next/link";
 
+import { ListFilters } from "@/components/list-filters";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { CustomersTable } from "@/features/customers/CustomersTable";
 import { getCustomers } from "@/features/customers/queries";
-import { DEFAULT_PAGE_SIZE, getTotalPages, parsePageParam } from "@/utils/pagination";
+import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";
 
 type CustomersPageProps = {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; pageSize?: string; q?: string }>;
 };
 
 export default async function CustomersPage({ searchParams }: CustomersPageProps) {
-  const { page: pageParam } = await searchParams;
+  const { page: pageParam, pageSize: pageSizeParam, q } = await searchParams;
   const page = parsePageParam(pageParam);
-  const { items: customers, totalCount } = await getCustomers(page, DEFAULT_PAGE_SIZE);
+  const pageSize = parsePageSizeParam(pageSizeParam);
+  const search = parseSearchParam(q);
+  const { items: customers, totalCount } = await getCustomers(page, pageSize, search);
 
   return (
     <div className="flex flex-col gap-6 p-8">
@@ -23,11 +26,18 @@ export default async function CustomersPage({ searchParams }: CustomersPageProps
         <h1 className="text-2xl font-semibold">Clientes</h1>
         <Button nativeButton={false} render={<Link href="/customers/new">Novo cliente</Link>} />
       </div>
-      <CustomersTable customers={customers} />
+      <ListFilters
+        basePath="/customers"
+        searchPlaceholder="Buscar por nome..."
+        currentSearch={search ?? ""}
+        currentPageSize={pageSize}
+      />
+      <CustomersTable customers={customers} search={search} />
       <TablePagination
         page={page}
-        totalPages={getTotalPages(totalCount, DEFAULT_PAGE_SIZE)}
+        totalPages={getTotalPages(totalCount, pageSize)}
         basePath="/customers"
+        extraParams={{ q: search, pageSize: String(pageSize) }}
       />
     </div>
   );

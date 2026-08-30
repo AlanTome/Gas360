@@ -1,21 +1,24 @@
 import Link from "next/link";
 
+import { ListFilters } from "@/components/list-filters";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { InventoryMovementsTable } from "@/features/inventory/InventoryMovementsTable";
 import { getInventoryMovements } from "@/features/inventory/queries";
-import { DEFAULT_PAGE_SIZE, getTotalPages, parsePageParam } from "@/utils/pagination";
+import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";
 
 type InventoryPageProps = {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; pageSize?: string; q?: string }>;
 };
 
 export default async function InventoryPage({ searchParams }: InventoryPageProps) {
-  const { page: pageParam } = await searchParams;
+  const { page: pageParam, pageSize: pageSizeParam, q } = await searchParams;
   const page = parsePageParam(pageParam);
-  const { items: movements, totalCount } = await getInventoryMovements(page, DEFAULT_PAGE_SIZE);
+  const pageSize = parsePageSizeParam(pageSizeParam);
+  const search = parseSearchParam(q);
+  const { items: movements, totalCount } = await getInventoryMovements(page, pageSize, search);
 
   return (
     <div className="flex flex-col gap-6 p-8">
@@ -23,11 +26,18 @@ export default async function InventoryPage({ searchParams }: InventoryPageProps
         <h1 className="text-2xl font-semibold">Estoque</h1>
         <Button nativeButton={false} render={<Link href="/inventory/new">Novo ajuste</Link>} />
       </div>
-      <InventoryMovementsTable movements={movements} />
+      <ListFilters
+        basePath="/inventory"
+        searchPlaceholder="Buscar por produto..."
+        currentSearch={search ?? ""}
+        currentPageSize={pageSize}
+      />
+      <InventoryMovementsTable movements={movements} search={search} />
       <TablePagination
         page={page}
-        totalPages={getTotalPages(totalCount, DEFAULT_PAGE_SIZE)}
+        totalPages={getTotalPages(totalCount, pageSize)}
         basePath="/inventory"
+        extraParams={{ q: search, pageSize: String(pageSize) }}
       />
     </div>
   );

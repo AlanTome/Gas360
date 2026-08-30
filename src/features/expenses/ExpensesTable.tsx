@@ -19,11 +19,16 @@ import type { getExpenses } from "./queries";
 
 type ExpensesTableProps = {
   expenses: Awaited<ReturnType<typeof getExpenses>>["items"];
+  search?: string;
 };
 
-export function ExpensesTable({ expenses }: ExpensesTableProps) {
+export function ExpensesTable({ expenses, search }: ExpensesTableProps) {
   if (expenses.length === 0) {
-    return <p className="text-muted-foreground">Nenhuma despesa registrada ainda.</p>;
+    return (
+      <p className="text-muted-foreground">
+        {search ? `Nenhuma despesa encontrada para "${search}".` : "Nenhuma despesa registrada ainda."}
+      </p>
+    );
   }
 
   return (

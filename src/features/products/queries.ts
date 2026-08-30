@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq, ilike, sql } from "drizzle-orm";
 
 import { db } from "@/db/client";
 import { inventoryMovements, products } from "@/db/schema";
@@ -15,10 +15,13 @@ export async function getActiveProducts() {
     .orderBy(products.name);
 }
 
-export async function getProductsWithStock(page: number, pageSize: number) {
+export async function getProductsWithStock(page: number, pageSize: number, search?: string) {
+  const filter = search ? ilike(products.name, `%${search}%`) : undefined;
+
   const [{ count: totalCount }] = await db
     .select({ count: sql<number>`count(*)`.mapWith(Number) })
-    .from(products);
+    .from(products)
+    .where(filter);
 
   const items = await db
     .select({
@@ -34,6 +37,7 @@ export async function getProductsWithStock(page: number, pageSize: number) {
     })
     .from(products)
     .leftJoin(inventoryMovements, eq(inventoryMovements.productId, products.id))
+    .where(filter)
     .groupBy(products.id)
     .orderBy(desc(products.active), products.name)
     .limit(pageSize)

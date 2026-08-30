@@ -1,16 +1,20 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq, ilike, sql } from "drizzle-orm";
 
 import { db } from "@/db/client";
 import { customers } from "@/db/schema";
 
-export async function getCustomers(page: number, pageSize: number) {
+export async function getCustomers(page: number, pageSize: number, search?: string) {
+  const filter = search ? ilike(customers.name, `%${search}%`) : undefined;
+
   const [{ count: totalCount }] = await db
     .select({ count: sql<number>`count(*)`.mapWith(Number) })
-    .from(customers);
+    .from(customers)
+    .where(filter);
 
   const items = await db
     .select()
     .from(customers)
+    .where(filter)
     .orderBy(desc(customers.active), customers.name)
     .limit(pageSize)
     .offset((page - 1) * pageSize);
