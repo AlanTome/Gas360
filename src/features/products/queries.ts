@@ -38,3 +38,21 @@ export async function getProductById(id: number) {
   const [product] = await db.select().from(products).where(eq(products.id, id));
   return product;
 }
+
+export async function getLowStockProducts(threshold: number) {
+  const stockExpr = sql<number>`coalesce(sum(${inventoryMovements.quantity}), 0)`;
+
+  return db
+    .select({
+      id: products.id,
+      name: products.name,
+      unit: products.unit,
+      stock: stockExpr.mapWith(Number),
+    })
+    .from(products)
+    .leftJoin(inventoryMovements, eq(inventoryMovements.productId, products.id))
+    .where(eq(products.active, true))
+    .groupBy(products.id)
+    .having(sql`${stockExpr} < ${threshold}`)
+    .orderBy(stockExpr);
+}
