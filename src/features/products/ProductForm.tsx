@@ -77,6 +77,16 @@ export function ProductForm({ action, product, submitLabel }: ProductFormProps) 
         )}
       </div>
 
+      {!product && (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="initialQuantity">Quantidade inicial em estoque (opcional)</Label>
+          <Input id="initialQuantity" name="initialQuantity" inputMode="numeric" placeholder="0" />
+          {state.errors?.initialQuantity && (
+            <p className="text-sm text-destructive">{state.errors.initialQuantity[0]}</p>
+          )}
+        </div>
+      )}
+
       <Button type="submit" disabled={isPending}>
         {isPending ? "Salvando..." : submitLabel}
       </Button>

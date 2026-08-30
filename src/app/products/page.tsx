@@ -2,16 +2,19 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { ProductsTable } from "@/features/products/ProductsTable";
-import { getProducts } from "@/features/products/queries";
+import { getProductsWithStock } from "@/features/products/queries";
 
 export default async function ProductsPage() {
-  const products = await getProducts();
+  const products = await getProductsWithStock();
 
   return (
     <div className="flex flex-col gap-6 p-8">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Produtos</h1>
-        <Button render={<Link href="/products/new">Novo produto</Link>} />
+        <div className="flex gap-2">
+          <Button variant="outline" render={<Link href="/inventory">Ver estoque</Link>} />
+          <Button render={<Link href="/products/new">Novo produto</Link>} />
+        </div>
       </div>
       <ProductsTable products={products} />
     </div>

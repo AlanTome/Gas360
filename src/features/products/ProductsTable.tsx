@@ -13,10 +13,10 @@ import {
 import { formatCurrency } from "@/utils/format-currency";
 
 import { setProductActive } from "./actions";
-import type { getProducts } from "./queries";
+import type { getProductsWithStock } from "./queries";
 
 type ProductsTableProps = {
-  products: Awaited<ReturnType<typeof getProducts>>;
+  products: Awaited<ReturnType<typeof getProductsWithStock>>;
 };
 
 export function ProductsTable({ products }: ProductsTableProps) {
@@ -32,6 +32,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
         <TableRow>
           <TableHead>Nome</TableHead>
           <TableHead>Unidade</TableHead>
+          <TableHead>Estoque</TableHead>
           <TableHead>Preço de venda</TableHead>
           <TableHead>Custo</TableHead>
           <TableHead>Status</TableHead>
@@ -43,6 +44,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
           <TableRow key={product.id}>
             <TableCell className="font-medium">{product.name}</TableCell>
             <TableCell>{product.unit}</TableCell>
+            <TableCell>{product.stock}</TableCell>
             <TableCell>{formatCurrency(product.salePrice)}</TableCell>
             <TableCell>
               {product.costPrice ? formatCurrency(product.costPrice) : "—"}

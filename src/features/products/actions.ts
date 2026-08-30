@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
-import { products } from "@/db/schema";
+import { inventoryMovements, products } from "@/db/schema";
+import { getCurrentUserId } from "@/lib/current-user";
 
 import { productFormSchema, type ProductFormValues } from "./schema";
 
@@ -46,15 +47,34 @@ export async function createProduct(
     return { errors: parsed.errors };
   }
 
-  await db.insert(products).values({
-    name: parsed.data.name,
-    sku: parsed.data.sku ?? null,
-    unit: parsed.data.unit,
-    salePrice: parsed.data.salePrice.toFixed(2),
-    costPrice: parsed.data.costPrice !== undefined ? parsed.data.costPrice.toFixed(2) : null,
+  const initialQuantity = parsed.data.initialQuantity;
+
+  await db.transaction(async (tx) => {
+    const [inserted] = await tx
+      .insert(products)
+      .values({
+        name: parsed.data.name,
+        sku: parsed.data.sku ?? null,
+        unit: parsed.data.unit,
+        salePrice: parsed.data.salePrice.toFixed(2),
+        costPrice: parsed.data.costPrice !== undefined ? parsed.data.costPrice.toFixed(2) : null,
+      })
+      .returning();
+
+    if (initialQuantity) {
+      const userId = await getCurrentUserId();
+      await tx.insert(inventoryMovements).values({
+        productId: inserted.id,
+        type: "adjustment",
+        quantity: initialQuantity,
+        reason: "Estoque inicial",
+        userId,
+      });
+    }
   });
 
   revalidatePath("/products");
+  revalidatePath("/inventory");
   redirect("/products");
 }
 

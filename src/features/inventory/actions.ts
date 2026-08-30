@@ -1,0 +1,46 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { db } from "@/db/client";
+import { inventoryMovements } from "@/db/schema";
+import { getCurrentUserId } from "@/lib/current-user";
+
+import { inventoryAdjustmentFormSchema } from "./schema";
+
+export type InventoryAdjustmentFormState = {
+  errors?: Record<string, string[]>;
+};
+
+export async function createInventoryAdjustment(
+  _prevState: InventoryAdjustmentFormState,
+  formData: FormData,
+): Promise<InventoryAdjustmentFormState> {
+  const result = inventoryAdjustmentFormSchema.safeParse({
+    productId: formData.get("productId"),
+    direction: formData.get("direction"),
+    quantity: formData.get("quantity"),
+    reason: formData.get("reason"),
+  });
+
+  if (!result.success) {
+    return { errors: result.error.flatten().fieldErrors as Record<string, string[]> };
+  }
+
+  const userId = await getCurrentUserId();
+  const signedQuantity =
+    result.data.direction === "out" ? -result.data.quantity : result.data.quantity;
+
+  await db.insert(inventoryMovements).values({
+    productId: result.data.productId,
+    type: "adjustment",
+    quantity: signedQuantity,
+    reason: result.data.reason,
+    userId,
+  });
+
+  revalidatePath("/inventory");
+  revalidatePath("/products");
+  redirect("/inventory");
+}

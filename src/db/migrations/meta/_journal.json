@@ -8,6 +8,13 @@
       "when": 1788104240094,
       "tag": "0000_striped_wiccan",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1788105490890,
+      "tag": "0001_clean_nighthawk",
+      "breakpoints": true
     }
   ]
 }

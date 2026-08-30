@@ -1,10 +1,37 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/db/client";
-import { products } from "@/db/schema";
+import { inventoryMovements, products } from "@/db/schema";
 
 export async function getProducts() {
   return db.select().from(products).orderBy(desc(products.active), products.name);
+}
+
+export async function getActiveProducts() {
+  return db
+    .select()
+    .from(products)
+    .where(eq(products.active, true))
+    .orderBy(products.name);
+}
+
+export async function getProductsWithStock() {
+  return db
+    .select({
+      id: products.id,
+      name: products.name,
+      sku: products.sku,
+      unit: products.unit,
+      salePrice: products.salePrice,
+      costPrice: products.costPrice,
+      active: products.active,
+      createdAt: products.createdAt,
+      stock: sql<number>`coalesce(sum(${inventoryMovements.quantity}), 0)`.mapWith(Number),
+    })
+    .from(products)
+    .leftJoin(inventoryMovements, eq(inventoryMovements.productId, products.id))
+    .groupBy(products.id)
+    .orderBy(desc(products.active), products.name);
 }
 
 export async function getProductById(id: number) {

@@ -32,6 +32,23 @@ export const productFormSchema = z.object({
     .transform((value, ctx) =>
       value === undefined ? undefined : parsePositiveNumber(value, ctx, "O custo deve ser maior que zero"),
     ),
+  initialQuantity: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value ? value : undefined))
+    .transform((value, ctx) => {
+      if (value === undefined) return undefined;
+      const parsed = Number(value);
+      if (!Number.isInteger(parsed) || parsed < 0) {
+        ctx.addIssue({
+          code: "custom",
+          message: "A quantidade inicial deve ser um número inteiro maior ou igual a zero",
+        });
+        return z.NEVER;
+      }
+      return parsed;
+    }),
 });
 
 export type ProductFormValues = z.infer<typeof productFormSchema>;
