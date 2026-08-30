@@ -12,10 +12,10 @@ export default async function ProductsPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Produtos</h1>
         <div className="flex gap-2">
-          <Button variant="outline" render={<Link href="/inventory">Ver estoque</Link>} />
-          <Button variant="outline" render={<Link href="/purchases">Ver compras</Link>} />
-          <Button variant="outline" render={<Link href="/sales">Ver vendas</Link>} />
-          <Button render={<Link href="/products/new">Novo produto</Link>} />
+          <Button variant="outline" nativeButton={false} render={<Link href="/inventory">Ver estoque</Link>} />
+          <Button variant="outline" nativeButton={false} render={<Link href="/purchases">Ver compras</Link>} />
+          <Button variant="outline" nativeButton={false} render={<Link href="/sales">Ver vendas</Link>} />
+          <Button nativeButton={false} render={<Link href="/products/new">Novo produto</Link>} />
         </div>
       </div>
       <ProductsTable products={products} />

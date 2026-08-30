@@ -11,7 +11,7 @@ export default async function PaymentMethodsPage() {
     <div className="flex flex-col gap-6 p-8">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Formas de pagamento</h1>
-        <Button render={<Link href="/payment-methods/new">Nova forma de pagamento</Link>} />
+        <Button nativeButton={false} render={<Link href="/payment-methods/new">Nova forma de pagamento</Link>} />
       </div>
       <PaymentMethodsTable paymentMethods={paymentMethods} />
     </div>

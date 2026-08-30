@@ -58,7 +58,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
               <Button
                 variant="outline"
                 size="sm"
-                render={<Link href={`/products/${product.id}/edit`}>Editar</Link>}
+                nativeButton={false} render={<Link href={`/products/${product.id}/edit`}>Editar</Link>}
               />
               <form action={setProductActive.bind(null, product.id, !product.active)}>
                 <Button variant="ghost" size="sm" type="submit">

@@ -9,3 +9,33 @@ export function getCurrentMonthRange(): { start: string; end: string } {
   const now = new Date();
   return getMonthRange(now.getFullYear(), now.getMonth() + 1);
 }
+
+export function formatMonthParam(year: number, month: number): string {
+  return `${year}-${String(month).padStart(2, "0")}`;
+}
+
+export function parseMonthParam(value: string | undefined): { year: number; month: number } {
+  if (value) {
+    const match = /^(\d{4})-(\d{2})$/.exec(value);
+    if (match) {
+      return { year: Number(match[1]), month: Number(match[2]) };
+    }
+  }
+  const now = new Date();
+  return { year: now.getFullYear(), month: now.getMonth() + 1 };
+}
+
+export function shiftMonth(year: number, month: number, delta: number): { year: number; month: number } {
+  const date = new Date(year, month - 1 + delta, 1);
+  return { year: date.getFullYear(), month: date.getMonth() + 1 };
+}
+
+export function formatMonthLabel(year: number, month: number): string {
+  const date = new Date(year, month - 1, 1);
+  return date.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+}
+
+export function formatMonthShortLabel(year: number, month: number): string {
+  const date = new Date(year, month - 1, 1);
+  return date.toLocaleDateString("pt-BR", { month: "short", year: "2-digit" });
+}

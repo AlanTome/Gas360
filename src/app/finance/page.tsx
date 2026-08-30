@@ -1,17 +1,58 @@
+import Link from "next/link";
+
+import { Button } from "@/components/ui/button";
+import { MonthlyTrendChart } from "@/features/finance/MonthlyTrendChart";
+import { MonthlyTrendTable } from "@/features/finance/MonthlyTrendTable";
 import { StatCard } from "@/features/finance/StatCard";
-import { getFinancialSummary } from "@/features/finance/queries";
+import { getFinancialSummary, getMonthlySummaries } from "@/features/finance/queries";
+import {
+  formatMonthLabel,
+  formatMonthParam,
+  getMonthRange,
+  parseMonthParam,
+  shiftMonth,
+} from "@/utils/date-range";
 import { formatCurrency } from "@/utils/format-currency";
-import { getCurrentMonthRange } from "@/utils/date-range";
 
 export const dynamic = "force-dynamic";
 
-export default async function FinancePage() {
-  const { start, end } = getCurrentMonthRange();
-  const summary = await getFinancialSummary(start, end);
+const TREND_MONTHS = 6;
+
+type FinancePageProps = {
+  searchParams: Promise<{ month?: string }>;
+};
+
+export default async function FinancePage({ searchParams }: FinancePageProps) {
+  const { month: monthParam } = await searchParams;
+  const { year, month } = parseMonthParam(monthParam);
+  const { start, end } = getMonthRange(year, month);
+
+  const [summary, trend] = await Promise.all([
+    getFinancialSummary(start, end),
+    getMonthlySummaries(TREND_MONTHS, year, month),
+  ]);
+
+  const previous = shiftMonth(year, month, -1);
+  const next = shiftMonth(year, month, 1);
 
   return (
     <div className="flex flex-col gap-6 p-8">
-      <h1 className="text-2xl font-semibold">Resumo financeiro do mês</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">Resumo financeiro</h1>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false} render={<Link href={`/finance?month=${formatMonthParam(previous.year, previous.month)}`}>◀ Anterior</Link>}
+          />
+          <span className="min-w-36 text-center capitalize">{formatMonthLabel(year, month)}</span>
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false} render={<Link href={`/finance?month=${formatMonthParam(next.year, next.month)}`}>Próximo ▶</Link>}
+          />
+        </div>
+      </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <StatCard label="Faturamento" value={formatCurrency(summary.revenue)} />
@@ -29,6 +70,19 @@ export default async function FinancePage() {
           lucro bruto.
         </p>
       )}
+
+      <div className="flex flex-col gap-3">
+        <h2 className="text-lg font-medium">Evolução dos últimos {TREND_MONTHS} meses</h2>
+        <MonthlyTrendChart
+          data={trend.map((m) => ({ label: m.label, revenue: m.revenue, netProfit: m.netProfit }))}
+        />
+        <details>
+          <summary className="cursor-pointer text-sm text-muted-foreground">Ver como tabela</summary>
+          <div className="mt-3">
+            <MonthlyTrendTable months={trend} />
+          </div>
+        </details>
+      </div>
     </div>
   );
 }

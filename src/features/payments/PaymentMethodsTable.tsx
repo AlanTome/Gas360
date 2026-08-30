@@ -47,7 +47,7 @@ export function PaymentMethodsTable({ paymentMethods }: PaymentMethodsTableProps
               <Button
                 variant="outline"
                 size="sm"
-                render={<Link href={`/payment-methods/${method.id}/edit`}>Editar</Link>}
+                nativeButton={false} render={<Link href={`/payment-methods/${method.id}/edit`}>Editar</Link>}
               />
               <form action={setPaymentMethodActive.bind(null, method.id, !method.active)}>
                 <Button variant="ghost" size="sm" type="submit">

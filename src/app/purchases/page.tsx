@@ -11,7 +11,7 @@ export default async function PurchasesPage() {
     <div className="flex flex-col gap-6 p-8">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Compras</h1>
-        <Button render={<Link href="/purchases/new">Nova compra</Link>} />
+        <Button nativeButton={false} render={<Link href="/purchases/new">Nova compra</Link>} />
       </div>
       <PurchasesTable purchases={purchases} />
     </div>

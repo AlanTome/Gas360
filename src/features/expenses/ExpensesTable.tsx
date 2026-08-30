@@ -52,7 +52,7 @@ export function ExpensesTable({ expenses }: ExpensesTableProps) {
               <Button
                 variant="outline"
                 size="sm"
-                render={<Link href={`/expenses/${expense.id}/edit`}>Editar</Link>}
+                nativeButton={false} render={<Link href={`/expenses/${expense.id}/edit`}>Editar</Link>}
               />
               <form action={setExpenseActive.bind(null, expense.id, !expense.active)}>
                 <Button variant="ghost" size="sm" type="submit">

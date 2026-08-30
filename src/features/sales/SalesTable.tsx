@@ -44,7 +44,7 @@ export function SalesTable({ sales }: SalesTableProps) {
               <Button
                 variant="outline"
                 size="sm"
-                render={<Link href={`/sales/${sale.id}`}>Ver detalhes</Link>}
+                nativeButton={false} render={<Link href={`/sales/${sale.id}`}>Ver detalhes</Link>}
               />
             </TableCell>
           </TableRow>

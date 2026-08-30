@@ -12,9 +12,9 @@ export default async function SalesPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Vendas</h1>
         <div className="flex gap-2">
-          <Button variant="outline" render={<Link href="/payment-methods">Formas de pagamento</Link>} />
-          <Button variant="outline" render={<Link href="/expenses">Despesas</Link>} />
-          <Button render={<Link href="/sales/new">Nova venda</Link>} />
+          <Button variant="outline" nativeButton={false} render={<Link href="/payment-methods">Formas de pagamento</Link>} />
+          <Button variant="outline" nativeButton={false} render={<Link href="/expenses">Despesas</Link>} />
+          <Button nativeButton={false} render={<Link href="/sales/new">Nova venda</Link>} />
         </div>
       </div>
       <SalesTable sales={sales} />

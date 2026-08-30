@@ -2,6 +2,7 @@ import { and, eq, gte, lte, sql } from "drizzle-orm";
 
 import { db } from "@/db/client";
 import { expenses, saleItems, salePayments, sales } from "@/db/schema";
+import { formatMonthShortLabel, getMonthRange, shiftMonth } from "@/utils/date-range";
 
 import { calculateNetProfit, summarizeSaleItems, type SalesSummary } from "./calculations";
 
@@ -56,4 +57,27 @@ export async function getFinancialSummary(
     netProfit: calculateNetProfit(summary.grossProfit, expensesTotal),
     cardFeesTotal,
   };
+}
+
+export type MonthlySummary = FinancialSummary & {
+  year: number;
+  month: number;
+  label: string;
+};
+
+export async function getMonthlySummaries(
+  monthsCount: number,
+  referenceYear: number,
+  referenceMonth: number,
+): Promise<MonthlySummary[]> {
+  const results: MonthlySummary[] = [];
+
+  for (let i = monthsCount - 1; i >= 0; i--) {
+    const { year, month } = shiftMonth(referenceYear, referenceMonth, -i);
+    const { start, end } = getMonthRange(year, month);
+    const summary = await getFinancialSummary(start, end);
+    results.push({ ...summary, year, month, label: formatMonthShortLabel(year, month) });
+  }
+
+  return results;
 }

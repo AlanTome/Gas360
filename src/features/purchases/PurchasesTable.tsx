@@ -37,7 +37,7 @@ export function PurchasesTable({ purchases }: PurchasesTableProps) {
               <Button
                 variant="outline"
                 size="sm"
-                render={<Link href={`/purchases/${purchase.id}`}>Ver detalhes</Link>}
+                nativeButton={false} render={<Link href={`/purchases/${purchase.id}`}>Ver detalhes</Link>}
               />
             </TableCell>
           </TableRow>

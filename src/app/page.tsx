@@ -8,7 +8,7 @@ export default function Home() {
       <p className="text-lg text-muted-foreground">
         Sistema de Vendas e Registro Mensal — em construção
       </p>
-      <Button size="lg" render={<Link href="/sales/new">Nova venda</Link>} />
+      <Button size="lg" nativeButton={false} render={<Link href="/sales/new">Nova venda</Link>} />
       <div className="flex gap-4">
         <Link href="/products" className="text-primary underline">
           Ir para Produtos

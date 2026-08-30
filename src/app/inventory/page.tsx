@@ -12,8 +12,8 @@ export default async function InventoryPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Estoque</h1>
         <div className="flex gap-2">
-          <Button variant="outline" render={<Link href="/products">Ver produtos</Link>} />
-          <Button render={<Link href="/inventory/new">Novo ajuste</Link>} />
+          <Button variant="outline" nativeButton={false} render={<Link href="/products">Ver produtos</Link>} />
+          <Button nativeButton={false} render={<Link href="/inventory/new">Novo ajuste</Link>} />
         </div>
       </div>
       <InventoryMovementsTable movements={movements} />
