@@ -11,16 +11,16 @@ export default async function LoginPage() {
   }
 
   return (
-    <div className="flex w-full max-w-4xl flex-col items-center gap-10 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-      <div className="flex flex-col items-center gap-3 text-center sm:items-start sm:text-left">
-        <Image src="/logo-icon.png" alt="Paulinho do Gás" width={96} height={96} priority />
+    <div className="flex w-full max-w-2xl flex-col items-center justify-center gap-10 sm:flex-row sm:gap-12">
+      <div className="flex flex-col items-center gap-2 text-center sm:items-start sm:text-left">
+        <Image src="/logo-icon.png" alt="Paulinho do Gás" width={80} height={80} priority />
         <div>
-          <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-white sm:text-4xl">
+          <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-white">
             PAULINHO
             <br />
-            DO GÁS
+            GÁS
           </h1>
-          <p className="mt-1 text-sm font-semibold tracking-wide text-sky-300 sm:text-base">
+          <p className="mt-1 text-sm font-semibold tracking-wide text-orange-400">
             ENTREGA RÁPIDA E SEGURA
           </p>
         </div>
