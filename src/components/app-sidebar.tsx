@@ -1,0 +1,122 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Boxes,
+  CreditCard,
+  Flame,
+  Home,
+  LineChart,
+  Package,
+  Receipt,
+  ShoppingCart,
+  Truck,
+  type LucideIcon,
+} from "lucide-react";
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
+
+type NavItem = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+};
+
+const overviewItems: NavItem[] = [
+  { href: "/", label: "Início", icon: Home },
+  { href: "/finance", label: "Financeiro", icon: LineChart },
+];
+
+const operationsItems: NavItem[] = [
+  { href: "/sales", label: "Vendas", icon: ShoppingCart },
+  { href: "/purchases", label: "Compras", icon: Truck },
+];
+
+const registryItems: NavItem[] = [
+  { href: "/products", label: "Produtos", icon: Package },
+  { href: "/inventory", label: "Estoque", icon: Boxes },
+  { href: "/payment-methods", label: "Formas de pagamento", icon: CreditCard },
+  { href: "/expenses", label: "Despesas", icon: Receipt },
+];
+
+function isActivePath(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function NavGroup({
+  label,
+  items,
+  pathname,
+}: {
+  label: string;
+  items: NavItem[];
+  pathname: string;
+}) {
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel>{label}</SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          {items.map((item) => (
+            <SidebarMenuItem key={item.href}>
+              <SidebarMenuButton
+                isActive={isActivePath(pathname, item.href)}
+                tooltip={item.label}
+                render={
+                  <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </Link>
+                }
+              />
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  );
+}
+
+export function AppSidebar() {
+  const pathname = usePathname();
+
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarHeader>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              size="lg"
+              render={
+                <Link href="/">
+                  <Flame className="text-primary" />
+                  <div className="flex flex-col gap-0.5 leading-none group-data-[collapsible=icon]:hidden">
+                    <span className="font-semibold">Sistema de Vendas</span>
+                    <span className="text-xs text-muted-foreground">Distribuidora de gás</span>
+                  </div>
+                </Link>
+              }
+            />
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+      <SidebarContent>
+        <NavGroup label="Visão geral" items={overviewItems} pathname={pathname} />
+        <NavGroup label="Operações" items={operationsItems} pathname={pathname} />
+        <NavGroup label="Cadastros" items={registryItems} pathname={pathname} />
+      </SidebarContent>
+    </Sidebar>
+  );
+}
