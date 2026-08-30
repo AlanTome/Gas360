@@ -18,7 +18,7 @@ import { setExpenseActive } from "./actions";
 import type { getExpenses } from "./queries";
 
 type ExpensesTableProps = {
-  expenses: Awaited<ReturnType<typeof getExpenses>>;
+  expenses: Awaited<ReturnType<typeof getExpenses>>["items"];
 };
 
 export function ExpensesTable({ expenses }: ExpensesTableProps) {

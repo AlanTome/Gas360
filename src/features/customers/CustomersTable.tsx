@@ -17,7 +17,7 @@ import { setCustomerActive } from "./actions";
 import type { getCustomers } from "./queries";
 
 type CustomersTableProps = {
-  customers: Awaited<ReturnType<typeof getCustomers>>;
+  customers: Awaited<ReturnType<typeof getCustomers>>["items"];
 };
 
 export function CustomersTable({ customers }: CustomersTableProps) {

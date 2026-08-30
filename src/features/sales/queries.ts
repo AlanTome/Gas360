@@ -1,9 +1,9 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/db/client";
 import { customers, paymentMethods, products, saleItems, salePayments, sales } from "@/db/schema";
 
-export async function getSales() {
+function salesListSelect() {
   return db
     .select({
       id: sales.id,
@@ -18,6 +18,22 @@ export async function getSales() {
     .leftJoin(paymentMethods, eq(paymentMethods.id, salePayments.paymentMethodId))
     .leftJoin(customers, eq(customers.id, sales.customerId))
     .orderBy(desc(sales.soldAt), desc(sales.id));
+}
+
+export async function getSales(page: number, pageSize: number) {
+  const [{ count: totalCount }] = await db
+    .select({ count: sql<number>`count(*)`.mapWith(Number) })
+    .from(sales);
+
+  const items = await salesListSelect()
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+
+  return { items, totalCount };
+}
+
+export async function getRecentSales(limit: number) {
+  return salesListSelect().limit(limit);
 }
 
 export async function getSaleById(id: number) {

@@ -18,7 +18,7 @@ import { setProductActive } from "./actions";
 import type { getProductsWithStock } from "./queries";
 
 type ProductsTableProps = {
-  products: Awaited<ReturnType<typeof getProductsWithStock>>;
+  products: Awaited<ReturnType<typeof getProductsWithStock>>["items"];
 };
 
 export function ProductsTable({ products }: ProductsTableProps) {

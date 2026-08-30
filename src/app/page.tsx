@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { StatCard } from "@/features/finance/StatCard";
 import { getFinancialSummary } from "@/features/finance/queries";
 import { getLowStockProducts } from "@/features/products/queries";
-import { getSales } from "@/features/sales/queries";
+import { getRecentSales } from "@/features/sales/queries";
 import { getCurrentMonthRange } from "@/utils/date-range";
 import { formatCurrency } from "@/utils/format-currency";
 
@@ -14,12 +14,11 @@ const LOW_STOCK_THRESHOLD = 5;
 
 export default async function Home() {
   const { start, end } = getCurrentMonthRange();
-  const [summary, lowStockProducts, sales] = await Promise.all([
+  const [summary, lowStockProducts, recentSales] = await Promise.all([
     getFinancialSummary(start, end),
     getLowStockProducts(LOW_STOCK_THRESHOLD),
-    getSales(),
+    getRecentSales(5),
   ]);
-  const recentSales = sales.slice(0, 5);
 
   return (
     <div className="flex flex-col gap-8 p-8">

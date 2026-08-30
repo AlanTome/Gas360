@@ -18,7 +18,7 @@ const movementTypeLabels: Record<string, string> = {
 };
 
 type InventoryMovementsTableProps = {
-  movements: Awaited<ReturnType<typeof getInventoryMovements>>;
+  movements: Awaited<ReturnType<typeof getInventoryMovements>>["items"];
 };
 
 export function InventoryMovementsTable({ movements }: InventoryMovementsTableProps) {

@@ -8,7 +8,7 @@ import { formatCurrency } from "@/utils/format-currency";
 import type { getSales } from "./queries";
 
 type SalesTableProps = {
-  sales: Awaited<ReturnType<typeof getSales>>;
+  sales: Awaited<ReturnType<typeof getSales>>["items"];
 };
 
 export function SalesTable({ sales }: SalesTableProps) {

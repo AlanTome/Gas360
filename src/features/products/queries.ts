@@ -15,8 +15,12 @@ export async function getActiveProducts() {
     .orderBy(products.name);
 }
 
-export async function getProductsWithStock() {
-  return db
+export async function getProductsWithStock(page: number, pageSize: number) {
+  const [{ count: totalCount }] = await db
+    .select({ count: sql<number>`count(*)`.mapWith(Number) })
+    .from(products);
+
+  const items = await db
     .select({
       id: products.id,
       name: products.name,
@@ -31,7 +35,11 @@ export async function getProductsWithStock() {
     .from(products)
     .leftJoin(inventoryMovements, eq(inventoryMovements.productId, products.id))
     .groupBy(products.id)
-    .orderBy(desc(products.active), products.name);
+    .orderBy(desc(products.active), products.name)
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+
+  return { items, totalCount };
 }
 
 export async function getProductById(id: number) {
