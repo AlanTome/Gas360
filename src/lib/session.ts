@@ -45,14 +45,14 @@ export function verifySessionToken(token: string): number | null {
   return Number.isInteger(userId) && userId > 0 ? userId : null;
 }
 
-export async function setSessionCookie(userId: number): Promise<void> {
+export async function setSessionCookie(userId: number, remember: boolean): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, createSessionToken(userId), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: SESSION_MAX_AGE_SECONDS,
+    ...(remember ? { maxAge: SESSION_MAX_AGE_SECONDS } : {}),
   });
 }
 

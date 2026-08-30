@@ -4,6 +4,7 @@ import { Eye, EyeOff, Lock, User } from "lucide-react";
 import { useActionState, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 
 import { login, type LoginFormState } from "./actions";
@@ -60,6 +61,11 @@ export function LoginForm() {
           <p className="px-4 text-sm text-orange-200">{state.errors.password[0]}</p>
         )}
       </div>
+
+      <label className="flex items-center gap-2 px-1 text-sm text-white/80 select-none">
+        <Checkbox name="remember" defaultChecked className="border-white/60 bg-white/10" />
+        Lembrar de mim
+      </label>
 
       <Button
         type="submit"

@@ -30,7 +30,8 @@ export async function login(_prevState: LoginFormState, formData: FormData): Pro
     return { errors: { password: ["E-mail ou senha incorretos."] } };
   }
 
-  await setSessionCookie(user.id);
+  const remember = formData.get("remember") === "on";
+  await setSessionCookie(user.id, remember);
   redirect("/");
 }
 
