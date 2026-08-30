@@ -11,7 +11,7 @@ export default async function LoginPage() {
   }
 
   return (
-    <div className="flex w-full max-w-2xl flex-col items-center justify-center gap-10 sm:flex-row sm:gap-12">
+    <div className="flex w-full max-w-3xl flex-col items-center justify-center gap-8 sm:flex-row sm:items-end sm:gap-10">
       <div className="flex flex-col items-center gap-2 text-center sm:items-start sm:text-left">
         <Image src="/logo-icon.png" alt="Paulinho do Gás" width={80} height={80} priority />
         <div>
@@ -25,7 +25,17 @@ export default async function LoginPage() {
           </p>
         </div>
       </div>
-      <LoginForm />
+      <div className="flex flex-col items-center gap-2">
+        <Image
+          src="/mascot-entregador.png"
+          alt=""
+          width={130}
+          height={166}
+          className="pointer-events-none select-none"
+          priority
+        />
+        <LoginForm />
+      </div>
     </div>
   );
 }
