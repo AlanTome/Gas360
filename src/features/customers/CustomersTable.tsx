@@ -24,6 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+import { formatCpf } from "@/utils/format-cpf";
 import { formatPhone } from "@/utils/format-phone";
 
 import { setCustomerActive, updateCustomer } from "./actions";
@@ -63,6 +64,7 @@ export function CustomersTable({ customers, search, canManageSensitive }: Custom
           <TableRow>
             <TableHead>Nome</TableHead>
             <TableHead>Telefone</TableHead>
+            <TableHead>CPF</TableHead>
             <TableHead>Endereço</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="text-right">Ações</TableHead>
@@ -73,6 +75,7 @@ export function CustomersTable({ customers, search, canManageSensitive }: Custom
             <TableRow key={customer.id}>
               <TableCell className="font-medium">{customer.name}</TableCell>
               <TableCell>{customer.phone ? formatPhone(customer.phone) : "—"}</TableCell>
+              <TableCell>{customer.cpf ? formatCpf(customer.cpf) : "—"}</TableCell>
               <TableCell>{customer.address ?? "—"}</TableCell>
               <TableCell>
                 <Badge variant={customer.active ? "default" : "secondary"}>
