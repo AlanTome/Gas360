@@ -17,8 +17,14 @@ export function ActionButton({ action, label, successMessage, variant = "ghost" 
 
   function handleClick() {
     startTransition(async () => {
-      await action();
-      toast.success(successMessage);
+      try {
+        await action();
+        toast.success(successMessage);
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : "Não foi possível concluir a ação. Tente novamente.",
+        );
+      }
     });
   }
 

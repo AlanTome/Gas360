@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,12 +69,16 @@ export function SaleForm({ products, paymentMethods, customers }: SaleFormProps)
     const parsedQuantity = Number(quantity);
     const parsedUnitPrice = Number(unitPrice);
 
-    if (
-      !product ||
-      !Number.isInteger(parsedQuantity) ||
-      parsedQuantity <= 0 ||
-      !(parsedUnitPrice > 0)
-    ) {
+    if (!product) {
+      toast.error("Selecione um produto.");
+      return;
+    }
+    if (!Number.isInteger(parsedQuantity) || parsedQuantity <= 0) {
+      toast.error("Informe uma quantidade válida.");
+      return;
+    }
+    if (!(parsedUnitPrice > 0)) {
+      toast.error("Informe um preço unitário válido.");
       return;
     }
 

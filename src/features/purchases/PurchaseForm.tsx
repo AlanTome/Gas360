@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,12 +47,16 @@ export function PurchaseForm({ products }: PurchaseFormProps) {
     const parsedQuantity = Number(quantity);
     const parsedUnitCost = Number(unitCost);
 
-    if (
-      !product ||
-      !Number.isInteger(parsedQuantity) ||
-      parsedQuantity <= 0 ||
-      !(parsedUnitCost > 0)
-    ) {
+    if (!product) {
+      toast.error("Selecione um produto.");
+      return;
+    }
+    if (!Number.isInteger(parsedQuantity) || parsedQuantity <= 0) {
+      toast.error("Informe uma quantidade válida.");
+      return;
+    }
+    if (!(parsedUnitCost > 0)) {
+      toast.error("Informe um custo unitário válido.");
       return;
     }
 
