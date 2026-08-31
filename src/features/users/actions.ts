@@ -8,13 +8,13 @@ import { users } from "@/db/schema";
 import { logAudit } from "@/lib/audit";
 import { isUniqueViolation } from "@/lib/db-errors";
 import { hashPassword } from "@/lib/password";
-import { redirectWithToast } from "@/lib/redirect-with-toast";
 import { requireActionPermission } from "@/lib/require-action-permission";
 
 import { createUserFormSchema, updateUserFormSchema } from "./schema";
 
 export type UserFormState = {
   errors?: Record<string, string[]>;
+  success?: boolean;
 };
 
 export async function createUser(
@@ -62,7 +62,7 @@ export async function createUser(
   });
 
   revalidatePath("/users");
-  redirectWithToast("/users", "Usuário criado com sucesso!");
+  return { success: true };
 }
 
 export async function updateUser(
@@ -109,5 +109,5 @@ export async function updateUser(
   });
 
   revalidatePath("/users");
-  redirectWithToast("/users", "Usuário atualizado com sucesso!");
+  return { success: true };
 }

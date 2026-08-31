@@ -1,15 +1,14 @@
-import Link from "next/link";
-
 import { BackButton } from "@/components/back-button";
 import { ListFilters } from "@/components/list-filters";
 import { ListNavigationProvider } from "@/components/list-navigation-provider";
 import { ListTableSkeleton } from "@/components/list-table-skeleton";
 import { TablePagination } from "@/components/table-pagination";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { NewUserButton } from "@/features/users/NewUserButton";
 import { UsersTable } from "@/features/users/UsersTable";
 import { getUsers } from "@/features/users/queries";
 import { getCurrentUserId } from "@/lib/current-user";
+import { getRoles } from "@/features/permissions/queries";
 import { requirePermission } from "@/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
@@ -25,9 +24,10 @@ export default async function UsersPage({ searchParams }: UsersPageProps) {
   const page = parsePageParam(pageParam);
   const pageSize = parsePageSizeParam(pageSizeParam);
   const search = parseSearchParam(q);
-  const [{ items: users, totalCount }, currentUserId] = await Promise.all([
+  const [{ items: users, totalCount }, currentUserId, roles] = await Promise.all([
     getUsers(page, pageSize, search),
     getCurrentUserId(),
+    getRoles(),
   ]);
 
   return (
@@ -37,7 +37,7 @@ export default async function UsersPage({ searchParams }: UsersPageProps) {
           <BackButton href="/" />
           <h1 className="text-2xl font-semibold">Usuários</h1>
         </div>
-        <Button nativeButton={false} render={<Link href="/users/new">Novo usuário</Link>} />
+        <NewUserButton roles={roles} />
       </div>
       <ListNavigationProvider>
         <ListFilters
@@ -48,7 +48,7 @@ export default async function UsersPage({ searchParams }: UsersPageProps) {
         />
         <div className="relative">
           <Card className="p-4 shadow-sm">
-            <UsersTable users={users} currentUserId={currentUserId} search={search} />
+            <UsersTable users={users} currentUserId={currentUserId} search={search} roles={roles} />
           </Card>
           <ListTableSkeleton />
         </div>

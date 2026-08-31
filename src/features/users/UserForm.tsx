@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,13 +32,21 @@ type UserFormProps = {
   roles: UserFormRole[];
   user?: UserFormUser;
   submitLabel: string;
+  onSuccess?: () => void;
 };
 
 const initialState: UserFormState = {};
 
-export function UserForm({ action, roles, user, submitLabel }: UserFormProps) {
+export function UserForm({ action, roles, user, submitLabel, onSuccess }: UserFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
   useFormErrorToast(state.errors);
+
+  useEffect(() => {
+    if (state.success) {
+      onSuccess?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   return (
     <form action={formAction} className="flex max-w-md flex-col gap-4">
