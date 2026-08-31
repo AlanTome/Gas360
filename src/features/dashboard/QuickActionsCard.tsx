@@ -10,9 +10,9 @@ type QuickAction = {
 
 const actions: QuickAction[] = [
   { href: "/sales/new", label: "Nova venda", icon: ShoppingCart, primary: true },
-  { href: "/customers/new", label: "Novo cliente", icon: UserPlus },
-  { href: "/products/new", label: "Novo produto", icon: Receipt },
-  { href: "/expenses/new", label: "Registrar despesa", icon: Receipt },
+  { href: "/customers?new=1", label: "Novo cliente", icon: UserPlus },
+  { href: "/products?new=1", label: "Novo produto", icon: Receipt },
+  { href: "/expenses?new=1", label: "Registrar despesa", icon: Receipt },
   { href: "/purchases/new", label: "Nova compra", icon: Truck },
 ];
 

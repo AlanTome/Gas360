@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,13 +21,21 @@ type ProductFormProps = {
   action: (state: ProductFormState, formData: FormData) => Promise<ProductFormState>;
   product?: ProductFormProduct;
   submitLabel: string;
+  onSuccess?: () => void;
 };
 
 const initialState: ProductFormState = {};
 
-export function ProductForm({ action, product, submitLabel }: ProductFormProps) {
+export function ProductForm({ action, product, submitLabel, onSuccess }: ProductFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
   useFormErrorToast(state.errors);
+
+  useEffect(() => {
+    if (state.success) {
+      onSuccess?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   return (
     <form action={formAction} className="flex max-w-md flex-col gap-4">

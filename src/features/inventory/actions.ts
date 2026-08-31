@@ -7,12 +7,12 @@ import { db } from "@/db/client";
 import { inventoryMovements, products } from "@/db/schema";
 import { logAudit } from "@/lib/audit";
 import { getCurrentUserId } from "@/lib/current-user";
-import { redirectWithToast } from "@/lib/redirect-with-toast";
 
 import { inventoryAdjustmentFormSchema } from "./schema";
 
 export type InventoryAdjustmentFormState = {
   errors?: Record<string, string[]>;
+  success?: boolean;
 };
 
 export async function createInventoryAdjustment(
@@ -57,5 +57,5 @@ export async function createInventoryAdjustment(
 
   revalidatePath("/inventory");
   revalidatePath("/products");
-  redirectWithToast("/inventory", "Ajuste de estoque registrado com sucesso!");
+  return { success: true };
 }

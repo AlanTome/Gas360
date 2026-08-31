@@ -7,13 +7,13 @@ import { db } from "@/db/client";
 import { customers } from "@/db/schema";
 import { logAudit } from "@/lib/audit";
 import { getCurrentUserId } from "@/lib/current-user";
-import { redirectWithToast } from "@/lib/redirect-with-toast";
 import { requireActionPermission } from "@/lib/require-action-permission";
 
 import { customerFormSchema } from "./schema";
 
 export type CustomerFormState = {
   errors?: Record<string, string[]>;
+  success?: boolean;
 };
 
 export async function createCustomer(
@@ -53,7 +53,7 @@ export async function createCustomer(
 
   revalidatePath("/customers");
   revalidatePath("/sales/new");
-  redirectWithToast("/customers", "Cliente cadastrado com sucesso!");
+  return { success: true };
 }
 
 export async function updateCustomer(
@@ -93,7 +93,7 @@ export async function updateCustomer(
   });
 
   revalidatePath("/customers");
-  redirectWithToast("/customers", "Cliente atualizado com sucesso!");
+  return { success: true };
 }
 
 export async function setCustomerActive(id: number, active: boolean, name: string): Promise<void> {

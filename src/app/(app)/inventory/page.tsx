@@ -1,14 +1,13 @@
-import Link from "next/link";
-
 import { BackButton } from "@/components/back-button";
 import { ListFilters } from "@/components/list-filters";
 import { ListNavigationProvider } from "@/components/list-navigation-provider";
 import { ListTableSkeleton } from "@/components/list-table-skeleton";
 import { TablePagination } from "@/components/table-pagination";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { InventoryMovementsTable } from "@/features/inventory/InventoryMovementsTable";
+import { NewInventoryAdjustmentButton } from "@/features/inventory/NewInventoryAdjustmentButton";
 import { getInventoryMovements } from "@/features/inventory/queries";
+import { getActiveProducts } from "@/features/products/queries";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +21,10 @@ export default async function InventoryPage({ searchParams }: InventoryPageProps
   const page = parsePageParam(pageParam);
   const pageSize = parsePageSizeParam(pageSizeParam);
   const search = parseSearchParam(q);
-  const { items: movements, totalCount } = await getInventoryMovements(page, pageSize, search);
+  const [{ items: movements, totalCount }, products] = await Promise.all([
+    getInventoryMovements(page, pageSize, search),
+    getActiveProducts(),
+  ]);
 
   return (
     <div className="flex flex-col gap-6 p-8">
@@ -31,7 +33,7 @@ export default async function InventoryPage({ searchParams }: InventoryPageProps
           <BackButton href="/" />
           <h1 className="text-2xl font-semibold">Estoque</h1>
         </div>
-        <Button nativeButton={false} render={<Link href="/inventory/new">Novo ajuste</Link>} />
+        <NewInventoryAdjustmentButton products={products} />
       </div>
       <ListNavigationProvider>
         <ListFilters

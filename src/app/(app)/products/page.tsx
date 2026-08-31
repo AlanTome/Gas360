@@ -1,12 +1,10 @@
-import Link from "next/link";
-
 import { BackButton } from "@/components/back-button";
 import { ListFilters } from "@/components/list-filters";
 import { ListNavigationProvider } from "@/components/list-navigation-provider";
 import { ListTableSkeleton } from "@/components/list-table-skeleton";
 import { TablePagination } from "@/components/table-pagination";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { NewProductButton } from "@/features/products/NewProductButton";
 import { ProductsTable } from "@/features/products/ProductsTable";
 import { getProductsWithStock } from "@/features/products/queries";
 import { getCurrentPermissionKeys } from "@/lib/require-permission";
@@ -15,11 +13,11 @@ import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } f
 export const dynamic = "force-dynamic";
 
 type ProductsPageProps = {
-  searchParams: Promise<{ page?: string; pageSize?: string; q?: string }>;
+  searchParams: Promise<{ page?: string; pageSize?: string; q?: string; new?: string }>;
 };
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
-  const { page: pageParam, pageSize: pageSizeParam, q } = await searchParams;
+  const { page: pageParam, pageSize: pageSizeParam, q, new: newParam } = await searchParams;
   const page = parsePageParam(pageParam);
   const pageSize = parsePageSizeParam(pageSizeParam);
   const search = parseSearchParam(q);
@@ -36,7 +34,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           <BackButton href="/" />
           <h1 className="text-2xl font-semibold">Produtos</h1>
         </div>
-        <Button nativeButton={false} render={<Link href="/products/new">Novo produto</Link>} />
+        <NewProductButton defaultOpen={newParam === "1"} />
       </div>
       <ListNavigationProvider>
         <ListFilters

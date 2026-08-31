@@ -7,13 +7,13 @@ import { db } from "@/db/client";
 import { expenses } from "@/db/schema";
 import { logAudit } from "@/lib/audit";
 import { getCurrentUserId } from "@/lib/current-user";
-import { redirectWithToast } from "@/lib/redirect-with-toast";
 import { requireActionPermission } from "@/lib/require-action-permission";
 
 import { expenseFormSchema } from "./schema";
 
 export type ExpenseFormState = {
   errors?: Record<string, string[]>;
+  success?: boolean;
 };
 
 export async function createExpense(
@@ -52,7 +52,7 @@ export async function createExpense(
 
   revalidatePath("/expenses");
   revalidatePath("/finance");
-  redirectWithToast("/expenses", "Despesa cadastrada com sucesso!");
+  return { success: true };
 }
 
 export async function updateExpense(
@@ -91,7 +91,7 @@ export async function updateExpense(
 
   revalidatePath("/expenses");
   revalidatePath("/finance");
-  redirectWithToast("/expenses", "Despesa atualizada com sucesso!");
+  return { success: true };
 }
 
 export async function setExpenseActive(

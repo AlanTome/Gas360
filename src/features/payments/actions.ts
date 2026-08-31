@@ -7,13 +7,13 @@ import { db } from "@/db/client";
 import { paymentMethods } from "@/db/schema";
 import { logAudit } from "@/lib/audit";
 import { getCurrentUserId } from "@/lib/current-user";
-import { redirectWithToast } from "@/lib/redirect-with-toast";
 import { requireActionPermission } from "@/lib/require-action-permission";
 
 import { paymentMethodFormSchema } from "./schema";
 
 export type PaymentMethodFormState = {
   errors?: Record<string, string[]>;
+  success?: boolean;
 };
 
 export async function createPaymentMethod(
@@ -48,7 +48,7 @@ export async function createPaymentMethod(
   });
 
   revalidatePath("/payment-methods");
-  redirectWithToast("/payment-methods", "Forma de pagamento cadastrada com sucesso!");
+  return { success: true };
 }
 
 export async function updatePaymentMethod(
@@ -84,7 +84,7 @@ export async function updatePaymentMethod(
   });
 
   revalidatePath("/payment-methods");
-  redirectWithToast("/payment-methods", "Forma de pagamento atualizada com sucesso!");
+  return { success: true };
 }
 
 export async function setPaymentMethodActive(

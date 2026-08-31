@@ -1,12 +1,10 @@
-import Link from "next/link";
-
 import { BackButton } from "@/components/back-button";
 import { ListFilters } from "@/components/list-filters";
 import { ListNavigationProvider } from "@/components/list-navigation-provider";
 import { ListTableSkeleton } from "@/components/list-table-skeleton";
 import { TablePagination } from "@/components/table-pagination";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { NewPaymentMethodButton } from "@/features/payments/NewPaymentMethodButton";
 import { PaymentMethodsTable } from "@/features/payments/PaymentMethodsTable";
 import { getPaymentMethods } from "@/features/payments/queries";
 import { getCurrentPermissionKeys } from "@/lib/require-permission";
@@ -36,7 +34,7 @@ export default async function PaymentMethodsPage({ searchParams }: PaymentMethod
           <BackButton href="/" />
           <h1 className="text-2xl font-semibold">Formas de pagamento</h1>
         </div>
-        <Button nativeButton={false} render={<Link href="/payment-methods/new">Nova forma de pagamento</Link>} />
+        <NewPaymentMethodButton />
       </div>
       <ListNavigationProvider>
         <ListFilters

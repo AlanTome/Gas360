@@ -7,7 +7,6 @@ import { db } from "@/db/client";
 import { inventoryMovements, products } from "@/db/schema";
 import { logAudit } from "@/lib/audit";
 import { getCurrentUserId } from "@/lib/current-user";
-import { redirectWithToast } from "@/lib/redirect-with-toast";
 import { requireActionPermission } from "@/lib/require-action-permission";
 
 import { productFormSchema, type ProductFormValues } from "./schema";
@@ -15,6 +14,7 @@ import { productFormSchema, type ProductFormValues } from "./schema";
 export type ProductFormState = {
   errors?: Record<string, string[]>;
   message?: string;
+  success?: boolean;
 };
 
 type ParsedProductForm =
@@ -88,7 +88,7 @@ export async function createProduct(
 
   revalidatePath("/products");
   revalidatePath("/inventory");
-  redirectWithToast("/products", "Produto cadastrado com sucesso!");
+  return { success: true };
 }
 
 export async function updateProduct(
@@ -123,7 +123,7 @@ export async function updateProduct(
   });
 
   revalidatePath("/products");
-  redirectWithToast("/products", "Produto atualizado com sucesso!");
+  return { success: true };
 }
 
 export async function setProductActive(id: number, active: boolean, name: string): Promise<void> {

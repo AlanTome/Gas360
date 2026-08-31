@@ -115,7 +115,7 @@ export function SaleForm({ products, paymentMethods, customers }: SaleFormProps)
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <Label htmlFor="customerId">Cliente (opcional)</Label>
-          <Link href="/customers/new" target="_blank" className="text-sm text-primary underline">
+          <Link href="/customers?new=1" target="_blank" className="text-sm text-primary underline">
             + Novo cliente
           </Link>
         </div>
