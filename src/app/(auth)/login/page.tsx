@@ -42,7 +42,13 @@ export default async function LoginPage() {
 
   return (
     <>
-      <div className="hidden w-1/2 flex-col justify-between bg-gradient-to-br from-[#0c2b63] to-[#0b2135] p-12 lg:flex">
+      <div
+        className="hidden w-1/2 flex-col justify-between bg-cover bg-center p-12 lg:flex"
+        style={{
+          backgroundImage:
+            "linear-gradient(115deg, rgba(11,33,53,0.97) 0%, rgba(11,33,53,0.9) 38%, rgba(11,33,53,0.55) 70%, rgba(11,33,53,0.3) 100%), url(/login-bg.jpg)",
+        }}
+      >
         <div>
           <BrandLogo size="lg" />
 
