@@ -40,7 +40,14 @@ export function RecentSalesCard({ sales }: RecentSalesCardProps) {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{formatCurrency(sale.totalAmount)}</span>
-                  <Badge variant={sale.status === "completed" ? "default" : "secondary"}>
+                  <Badge
+                    variant="secondary"
+                    className={
+                      sale.status === "completed"
+                        ? "bg-emerald-600 text-white"
+                        : undefined
+                    }
+                  >
                     {sale.status === "completed" ? "Pago" : "Cancelada"}
                   </Badge>
                 </div>

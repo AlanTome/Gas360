@@ -43,7 +43,10 @@ export function SalesTable({ sales, search }: SalesTableProps) {
             <TableCell className="font-medium">{formatCurrency(sale.totalAmount)}</TableCell>
             <TableCell>{sale.paymentMethodName ?? "—"}</TableCell>
             <TableCell>
-              <Badge variant={sale.status === "completed" ? "default" : "secondary"}>
+              <Badge
+                variant="secondary"
+                className={sale.status === "completed" ? "bg-emerald-600 text-white" : undefined}
+              >
                 {sale.status === "completed" ? "Concluída" : "Cancelada"}
               </Badge>
             </TableCell>

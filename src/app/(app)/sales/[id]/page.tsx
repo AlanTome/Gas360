@@ -44,7 +44,10 @@ export default async function SaleDetailsPage({ params }: SaleDetailsPageProps) 
           )}
         </div>
         <div className="flex items-center gap-3">
-          <Badge variant={sale.status === "completed" ? "default" : "secondary"}>
+          <Badge
+            variant="secondary"
+            className={sale.status === "completed" ? "bg-emerald-600 text-white" : undefined}
+          >
             {sale.status === "completed" ? "Concluída" : "Cancelada"}
           </Badge>
           {sale.status === "completed" && (
