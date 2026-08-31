@@ -17,13 +17,20 @@ import { setPaymentMethodActive } from "./actions";
 import type { getPaymentMethods } from "./queries";
 
 type PaymentMethodsTableProps = {
-  paymentMethods: Awaited<ReturnType<typeof getPaymentMethods>>;
+  paymentMethods: Awaited<ReturnType<typeof getPaymentMethods>>["items"];
   canManageSensitive: boolean;
+  search?: string;
 };
 
-export function PaymentMethodsTable({ paymentMethods, canManageSensitive }: PaymentMethodsTableProps) {
+export function PaymentMethodsTable({ paymentMethods, canManageSensitive, search }: PaymentMethodsTableProps) {
   if (paymentMethods.length === 0) {
-    return <p className="text-muted-foreground">Nenhuma forma de pagamento cadastrada ainda.</p>;
+    return (
+      <p className="text-muted-foreground">
+        {search
+          ? `Nenhuma forma de pagamento encontrada para "${search}".`
+          : "Nenhuma forma de pagamento cadastrada ainda."}
+      </p>
+    );
   }
 
   return (
