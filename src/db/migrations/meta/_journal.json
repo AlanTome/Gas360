@@ -64,6 +64,13 @@
       "when": 1788137757004,
       "tag": "0008_typical_ink",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1788182636413,
+      "tag": "0009_familiar_vivisector",
+      "breakpoints": true
     }
   ]
 }

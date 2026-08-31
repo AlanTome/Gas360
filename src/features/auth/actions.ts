@@ -10,6 +10,9 @@ import { clearSessionCookie, setSessionCookie } from "@/lib/session";
 
 import { loginFormSchema } from "./schema";
 
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
+
 export type LoginFormState = {
   errors?: Record<string, string[]>;
 };
@@ -26,8 +29,37 @@ export async function login(_prevState: LoginFormState, formData: FormData): Pro
 
   const [user] = await db.select().from(users).where(eq(users.email, result.data.email));
 
+  if (user?.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
+    const minutesLeft = Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60000);
+    return {
+      errors: {
+        password: [
+          `Muitas tentativas incorretas. Tente novamente em ${minutesLeft} minuto${minutesLeft === 1 ? "" : "s"}.`,
+        ],
+      },
+    };
+  }
+
   if (!user || !verifyPassword(result.data.password, user.passwordHash)) {
+    if (user) {
+      const attempts = user.failedLoginAttempts + 1;
+      const shouldLock = attempts >= MAX_FAILED_ATTEMPTS;
+      await db
+        .update(users)
+        .set({
+          failedLoginAttempts: shouldLock ? 0 : attempts,
+          lockedUntil: shouldLock ? new Date(Date.now() + LOCKOUT_DURATION_MS) : null,
+        })
+        .where(eq(users.id, user.id));
+    }
     return { errors: { password: ["E-mail ou senha incorretos."] } };
+  }
+
+  if (user.failedLoginAttempts > 0 || user.lockedUntil) {
+    await db
+      .update(users)
+      .set({ failedLoginAttempts: 0, lockedUntil: null })
+      .where(eq(users.id, user.id));
   }
 
   const remember = formData.get("remember") === "on";
