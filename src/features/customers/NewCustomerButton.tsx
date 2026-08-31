@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import { toast } from "sonner";
 
 import { CustomerForm } from "@/features/customers/CustomerForm";
@@ -19,9 +19,10 @@ import { createCustomer } from "./actions";
 
 type NewCustomerButtonProps = {
   defaultOpen?: boolean;
+  trigger?: ReactElement;
 };
 
-export function NewCustomerButton({ defaultOpen = false }: NewCustomerButtonProps) {
+export function NewCustomerButton({ defaultOpen = false, trigger }: NewCustomerButtonProps) {
   const router = useRouter();
   const [open, setOpen] = useState(defaultOpen);
 
@@ -33,7 +34,7 @@ export function NewCustomerButton({ defaultOpen = false }: NewCustomerButtonProp
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger render={<Button>Novo cliente</Button>} />
+      <SheetTrigger render={trigger ?? <Button>Novo cliente</Button>} />
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Novo cliente</SheetTitle>

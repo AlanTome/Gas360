@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useState } from "react";
 import { toast } from "sonner";
 
@@ -25,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { NewCustomerButton } from "@/features/customers/NewCustomerButton";
 import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 import { formatCurrency } from "@/utils/format-currency";
 import { formatPhone } from "@/utils/format-phone";
@@ -133,9 +133,13 @@ export function SaleForm({ products, paymentMethods, customers }: SaleFormProps)
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <Label htmlFor="customerId">Cliente (opcional)</Label>
-          <Link href="/customers?new=1" target="_blank" className="text-sm text-primary underline">
-            + Novo cliente
-          </Link>
+          <NewCustomerButton
+            trigger={
+              <Button variant="link" size="sm" className="h-auto p-0 text-sm">
+                + Novo cliente
+              </Button>
+            }
+          />
         </div>
         <Combobox<CustomerComboboxItem>
           name="customerId"
