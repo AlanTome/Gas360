@@ -1,11 +1,12 @@
 "use client";
 
-import { Eye, EyeOff, Lock, User } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useActionState, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 import { login, type LoginFormState } from "./actions";
 
@@ -16,63 +17,58 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <form action={formAction} className="flex w-full max-w-md flex-col gap-3 sm:gap-5">
-      <div className="flex flex-col gap-1">
+    <form action={formAction} className="flex w-full flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="email">E-mail</Label>
         <div className="relative">
-          <User className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground sm:left-5 sm:size-6" />
+          <Mail className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             id="email"
             name="email"
             type="email"
-            placeholder="Usuário"
+            placeholder="Digite seu e-mail"
             autoFocus
-            className="h-12 rounded-full border border-[#bdc3c7] bg-[#f0f3f7] pl-12 text-base text-foreground shadow-md focus-visible:ring-2 focus-visible:ring-[#1a3e6d]/40 sm:h-14 sm:pl-14 sm:text-lg"
+            className="h-11 pl-10"
           />
         </div>
         {state.errors?.email && (
-          <p className="px-4 text-sm text-orange-200">{state.errors.email[0]}</p>
+          <p className="text-sm text-destructive">{state.errors.email[0]}</p>
         )}
       </div>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="password">Senha</Label>
         <div className="relative">
-          <Lock className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground sm:left-5 sm:size-6" />
+          <Lock className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             id="password"
             name="password"
             type={showPassword ? "text" : "password"}
-            placeholder="Senha"
-            className="h-12 rounded-full border border-[#bdc3c7] bg-[#f0f3f7] pr-12 pl-12 text-base text-foreground shadow-md focus-visible:ring-2 focus-visible:ring-[#1a3e6d]/40 sm:h-14 sm:pr-14 sm:pl-14 sm:text-lg"
+            placeholder="Digite sua senha"
+            className="h-11 pr-10 pl-10"
           />
           <button
             type="button"
             onClick={() => setShowPassword((value) => !value)}
-            className="absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-muted-foreground sm:right-5"
+            className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-muted-foreground"
             aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
           >
-            {showPassword ? (
-              <EyeOff className="size-5 sm:size-6" />
-            ) : (
-              <Eye className="size-5 sm:size-6" />
-            )}
+            {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
         </div>
         {state.errors?.password && (
-          <p className="px-4 text-sm text-orange-200">{state.errors.password[0]}</p>
+          <p className="text-sm text-destructive">{state.errors.password[0]}</p>
         )}
       </div>
 
-      <label className="flex cursor-pointer items-center gap-2 px-1 text-sm text-white/80 select-none">
-        <Checkbox name="remember" defaultChecked className="border-white/60 bg-white/10" />
+      <label className="flex cursor-pointer items-center gap-2 text-sm select-none">
+        <Checkbox name="remember" defaultChecked />
         Lembrar de mim
       </label>
 
-      <Button
-        type="submit"
-        disabled={isPending}
-        className="h-12 rounded-full bg-[#e67e22] text-base font-semibold text-white shadow-md hover:bg-[#d16f1a] sm:h-14 sm:text-lg"
-      >
-        {isPending ? "Entrando..." : "Confirmar"}
+      <Button type="submit" disabled={isPending} className="h-11">
+        {isPending ? "Entrando..." : "Entrar"}
+        {!isPending && <ArrowRight className="size-4" />}
       </Button>
     </form>
   );
