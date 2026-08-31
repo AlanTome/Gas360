@@ -1,97 +1,138 @@
 import Link from "next/link";
+import { CircleDollarSign, ShoppingBag, Tag, TrendingUp } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { StatCard } from "@/features/finance/StatCard";
-import { getFinancialSummary } from "@/features/finance/queries";
+import { getTodayVsYesterday, getDailyRevenue, calculateTrendPercent } from "@/features/dashboard/queries";
+import { DailyRevenueChart } from "@/features/dashboard/DailyRevenueChart";
+import { ExpensesCard } from "@/features/dashboard/ExpensesCard";
+import { LowStockCard } from "@/features/dashboard/LowStockCard";
+import { PaymentMethodDonut } from "@/features/dashboard/PaymentMethodDonut";
+import { QuickActionsCard } from "@/features/dashboard/QuickActionsCard";
+import { RecentSalesCard } from "@/features/dashboard/RecentSalesCard";
+import { StatCard } from "@/features/dashboard/StatCard";
+import { TopProductsCard } from "@/features/dashboard/TopProductsCard";
+import { getExpensesInRange, getSalesByPaymentMethod, getSalesByProduct } from "@/features/reports/queries";
 import { getLowStockProducts } from "@/features/products/queries";
 import { getRecentSales } from "@/features/sales/queries";
-import { getCurrentMonthRange } from "@/utils/date-range";
+import { formatDateParam, getCurrentMonthRange, shiftDate } from "@/utils/date-range";
 import { formatCurrency } from "@/utils/format-currency";
 
 export const dynamic = "force-dynamic";
 
 const LOW_STOCK_THRESHOLD = 5;
 
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Bom dia";
+  if (hour < 18) return "Boa tarde";
+  return "Boa noite";
+}
+
 export default async function Home() {
-  const { start, end } = getCurrentMonthRange();
-  const [summary, lowStockProducts, recentSales] = await Promise.all([
-    getFinancialSummary(start, end),
+  const todayStr = formatDateParam(new Date());
+  const sevenDaysAgoStr = shiftDate(todayStr, -6);
+  const monthRange = getCurrentMonthRange();
+
+  const [
+    { today, yesterday },
+    dailyRevenue,
+    todayPaymentBreakdown,
+    lowStockProducts,
+    topProducts,
+    monthExpenses,
+    recentSales,
+  ] = await Promise.all([
+    getTodayVsYesterday(),
+    getDailyRevenue(7),
+    getSalesByPaymentMethod(todayStr, todayStr),
     getLowStockProducts(LOW_STOCK_THRESHOLD),
+    getSalesByProduct(sevenDaysAgoStr, todayStr),
+    getExpensesInRange(monthRange.start, monthRange.end),
     getRecentSales(5),
   ]);
 
+  const chartData = dailyRevenue.map((point) => ({
+    label: new Date(`${point.date}T00:00:00`).toLocaleDateString("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+    }),
+    revenue: point.revenue,
+  }));
+
+  const monthExpensesTotal = monthExpenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
+
   return (
-    <div className="flex flex-col gap-8 p-8">
-      <div className="flex flex-wrap items-center gap-3">
-        <Button size="lg" nativeButton={false} render={<Link href="/sales/new">Nova venda</Link>} />
-        <Button variant="outline" nativeButton={false} render={<Link href="/customers/new">Novo cliente</Link>} />
-        <Button variant="outline" nativeButton={false} render={<Link href="/purchases/new">Nova compra</Link>} />
-        <Button variant="outline" nativeButton={false} render={<Link href="/expenses/new">Nova despesa</Link>} />
+    <div className="flex flex-col gap-6 bg-background p-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">{getGreeting()}! 👋</h1>
+          <p className="text-sm text-muted-foreground">Aqui está o resumo do seu negócio hoje.</p>
+        </div>
+        <Button
+          size="lg"
+          nativeButton={false}
+          render={<Link href="/sales/new">+ Nova venda</Link>}
+        />
       </div>
 
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-medium">Resumo do mês</h2>
-          <Link href="/finance" className="text-sm text-primary underline">
-            Ver relatório completo
-          </Link>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard
+          label="Faturamento hoje"
+          value={formatCurrency(today.revenue)}
+          icon={CircleDollarSign}
+          iconClassName="bg-[var(--chart-series-1)]"
+          trendPercent={calculateTrendPercent(today.revenue, yesterday.revenue)}
+          helper="vs ontem"
+        />
+        <StatCard
+          label="Lucro líquido hoje"
+          value={formatCurrency(today.netProfit)}
+          icon={TrendingUp}
+          iconClassName="bg-[var(--chart-series-3)]"
+          trendPercent={calculateTrendPercent(today.netProfit, yesterday.netProfit)}
+          helper="vs ontem"
+        />
+        <StatCard
+          label="Vendas hoje"
+          value={String(today.salesCount)}
+          icon={ShoppingBag}
+          iconClassName="bg-[var(--chart-series-4)]"
+          trendPercent={calculateTrendPercent(today.salesCount, yesterday.salesCount)}
+          helper="vs ontem"
+        />
+        <StatCard
+          label="Ticket médio"
+          value={formatCurrency(today.averageTicket)}
+          icon={Tag}
+          iconClassName="bg-[var(--chart-series-2)]"
+          trendPercent={calculateTrendPercent(today.averageTicket, yesterday.averageTicket)}
+          helper="vs ontem"
+        />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="flex flex-col gap-6 lg:col-span-2">
+          <div className="rounded-xl border bg-card p-4 shadow-sm">
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="text-sm font-semibold">Faturamento — últimos 7 dias</h2>
+            </div>
+            <DailyRevenueChart data={chartData} />
+          </div>
+          <div className="rounded-xl border bg-card p-4 shadow-sm">
+            <h2 className="mb-3 text-sm font-semibold">Formas de pagamento hoje</h2>
+            <PaymentMethodDonut data={todayPaymentBreakdown} />
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          <StatCard label="Faturamento" value={formatCurrency(summary.revenue)} />
-          <StatCard label="Lucro líquido" value={formatCurrency(summary.netProfit)} />
-          <StatCard label="Despesas" value={formatCurrency(summary.expensesTotal)} />
+        <div className="flex flex-col gap-6">
+          <QuickActionsCard />
+          <LowStockCard products={lowStockProducts} threshold={LOW_STOCK_THRESHOLD} />
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-medium">Estoque baixo</h2>
-            <Link href="/products" className="text-sm text-primary underline">
-              Ver produtos
-            </Link>
-          </div>
-          {lowStockProducts.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Nenhum produto com estoque abaixo de {LOW_STOCK_THRESHOLD} unidades.
-            </p>
-          ) : (
-            <ul className="flex flex-col gap-2 rounded-lg border p-4">
-              {lowStockProducts.map((product) => (
-                <li key={product.id} className="flex items-center justify-between text-sm">
-                  <span>{product.name}</span>
-                  <span className="font-medium text-destructive">
-                    {product.stock} {product.unit}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-medium">Últimas vendas</h2>
-            <Link href="/sales" className="text-sm text-primary underline">
-              Ver todas
-            </Link>
-          </div>
-          {recentSales.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhuma venda registrada ainda.</p>
-          ) : (
-            <ul className="flex flex-col gap-2 rounded-lg border p-4">
-              {recentSales.map((sale) => (
-                <li key={sale.id} className="flex items-center justify-between text-sm">
-                  <span>
-                    {new Date(sale.soldAt).toLocaleDateString("pt-BR", { timeZone: "UTC" })}
-                    {sale.customerName ? ` — ${sale.customerName}` : ""}
-                  </span>
-                  <span className="font-medium">{formatCurrency(sale.totalAmount)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <TopProductsCard products={topProducts.slice(0, 5)} />
+        <ExpensesCard expenses={monthExpenses.slice(0, 5)} total={monthExpensesTotal} />
+        <RecentSalesCard sales={recentSales} />
       </div>
     </div>
   );
