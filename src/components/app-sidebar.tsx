@@ -10,6 +10,7 @@ import {
   History,
   Home,
   LineChart,
+  LogOut,
   Package,
   Receipt,
   ShoppingCart,
@@ -19,6 +20,12 @@ import {
 } from "lucide-react";
 
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -27,6 +34,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { logout } from "@/features/auth/actions";
 
 type NavItem = {
   href: string;
@@ -110,21 +118,29 @@ export function AppSidebar({ userName }: AppSidebarProps) {
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter>
-        <div className="flex items-center gap-2 rounded-lg p-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0">
-          <div className="relative size-9 shrink-0 overflow-hidden rounded-full bg-sidebar-accent">
-            <Image
-              src="/mascot-entregador.png"
-              alt=""
-              width={80}
-              height={102}
-              className="absolute -top-[16px] -left-[23px] h-auto w-[82px] max-w-none object-cover"
-            />
-          </div>
-          <div className="flex flex-col gap-0 leading-none group-data-[collapsible=icon]:hidden">
-            <span className="text-sm font-medium text-sidebar-foreground">{userName}</span>
-            <span className="text-xs text-sidebar-foreground/60">Administrador</span>
-          </div>
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger className="flex w-full cursor-pointer items-center gap-2 rounded-lg p-2 text-left hover:bg-sidebar-accent group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0">
+            <div className="relative size-9 shrink-0 overflow-hidden rounded-full bg-sidebar-accent">
+              <Image
+                src="/mascot-entregador.png"
+                alt=""
+                width={80}
+                height={102}
+                className="absolute -top-[16px] -left-[23px] h-auto w-[82px] max-w-none object-cover"
+              />
+            </div>
+            <div className="flex flex-col gap-0 leading-none group-data-[collapsible=icon]:hidden">
+              <span className="text-sm font-medium text-sidebar-foreground">{userName}</span>
+              <span className="text-xs text-sidebar-foreground/60">Administrador</span>
+            </div>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" side="top" className="w-56">
+            <DropdownMenuItem variant="destructive" onClick={() => logout()}>
+              <LogOut />
+              Sair
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </SidebarFooter>
     </Sidebar>
   );
