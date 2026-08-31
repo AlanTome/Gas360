@@ -28,7 +28,7 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
     <div className="flex flex-col gap-6 p-8">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <BackButton href="/" />
+          <BackButton />
           <h1 className="text-2xl font-semibold">Vendas</h1>
         </div>
         <Button nativeButton={false} render={<Link href="/sales/new">Nova venda</Link>} />

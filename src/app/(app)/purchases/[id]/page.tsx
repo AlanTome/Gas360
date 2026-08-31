@@ -24,7 +24,7 @@ export default async function PurchaseDetailsPage({ params }: PurchaseDetailsPag
     <div className="flex flex-col gap-6 p-8">
       <div>
         <div className="flex items-center gap-2">
-          <BackButton href="/purchases" />
+          <BackButton />
           <h1 className="text-2xl font-semibold">Compra #{purchase.id}</h1>
         </div>
         <p className="text-muted-foreground">

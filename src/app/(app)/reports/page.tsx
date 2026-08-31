@@ -51,7 +51,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
     <div className="flex flex-col gap-8 p-8">
       <div className="flex items-center justify-between print:hidden">
         <div className="flex items-center gap-2">
-          <BackButton href="/" />
+          <BackButton />
           <h1 className="text-2xl font-semibold">Relatórios</h1>
         </div>
         <PrintButton />

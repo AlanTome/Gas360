@@ -31,7 +31,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     <div className="flex flex-col gap-6 p-8">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <BackButton href="/" />
+          <BackButton />
           <h1 className="text-2xl font-semibold">Produtos</h1>
         </div>
         <NewProductButton defaultOpen={newParam === "1"} />

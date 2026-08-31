@@ -36,7 +36,7 @@ export default async function SaleDetailsPage({ params }: SaleDetailsPageProps) 
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <BackButton href="/sales" />
+            <BackButton />
             <h1 className="text-2xl font-semibold">Venda #{sale.id}</h1>
           </div>
           <p className="text-muted-foreground">

@@ -42,7 +42,7 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
     <div className="flex flex-col gap-6 p-8">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <BackButton href="/" />
+          <BackButton />
           <h1 className="text-2xl font-semibold">Resumo financeiro</h1>
         </div>
         <div className="flex items-center gap-2">

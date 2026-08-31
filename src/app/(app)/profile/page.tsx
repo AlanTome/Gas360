@@ -27,7 +27,7 @@ export default async function ProfilePage() {
     <div className="flex flex-col gap-6 p-8">
       <div>
         <div className="flex items-center gap-2">
-          <BackButton href="/" />
+          <BackButton />
           <h1 className="text-2xl font-semibold">Meu perfil</h1>
         </div>
         <p className="text-sm text-muted-foreground">

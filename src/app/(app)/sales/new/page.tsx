@@ -16,7 +16,7 @@ export default async function NewSalePage() {
   return (
     <div className="flex flex-col gap-6 p-8">
       <div className="flex items-center gap-2">
-        <BackButton href="/sales" />
+        <BackButton />
         <h1 className="text-2xl font-semibold">Nova venda</h1>
       </div>
       <SaleForm products={products} paymentMethods={paymentMethods} customers={customers} />

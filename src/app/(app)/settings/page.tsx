@@ -6,7 +6,7 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-6 p-8">
       <div className="flex items-center gap-2">
-        <BackButton href="/" />
+        <BackButton />
         <h1 className="text-2xl font-semibold">Configurações</h1>
       </div>
       <Card className="flex max-w-md flex-col gap-4 p-6 shadow-sm">
