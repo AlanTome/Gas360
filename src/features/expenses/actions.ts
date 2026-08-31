@@ -8,6 +8,7 @@ import { expenses } from "@/db/schema";
 import { logAudit } from "@/lib/audit";
 import { getCurrentUserId } from "@/lib/current-user";
 import { redirectWithToast } from "@/lib/redirect-with-toast";
+import { requireActionPermission } from "@/lib/require-action-permission";
 
 import { expenseFormSchema } from "./schema";
 
@@ -98,7 +99,7 @@ export async function setExpenseActive(
   active: boolean,
   description: string,
 ): Promise<void> {
-  const userId = await getCurrentUserId();
+  const userId = await requireActionPermission("manage_sensitive");
   await db.update(expenses).set({ active }).where(eq(expenses.id, id));
   await logAudit({
     userId,

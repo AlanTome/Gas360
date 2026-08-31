@@ -8,6 +8,7 @@ import { paymentMethods } from "@/db/schema";
 import { logAudit } from "@/lib/audit";
 import { getCurrentUserId } from "@/lib/current-user";
 import { redirectWithToast } from "@/lib/redirect-with-toast";
+import { requireActionPermission } from "@/lib/require-action-permission";
 
 import { paymentMethodFormSchema } from "./schema";
 
@@ -64,7 +65,7 @@ export async function updatePaymentMethod(
     return { errors: result.error.flatten().fieldErrors as Record<string, string[]> };
   }
 
-  const userId = await getCurrentUserId();
+  const userId = await requireActionPermission("manage_sensitive");
 
   await db
     .update(paymentMethods)
@@ -91,7 +92,7 @@ export async function setPaymentMethodActive(
   active: boolean,
   name: string,
 ): Promise<void> {
-  const userId = await getCurrentUserId();
+  const userId = await requireActionPermission("manage_sensitive");
   await db.update(paymentMethods).set({ active }).where(eq(paymentMethods.id, id));
   await logAudit({
     userId,

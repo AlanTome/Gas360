@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CustomersTable } from "@/features/customers/CustomersTable";
 import { getCustomers } from "@/features/customers/queries";
+import { getCurrentPermissionKeys } from "@/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,11 @@ export default async function CustomersPage({ searchParams }: CustomersPageProps
   const page = parsePageParam(pageParam);
   const pageSize = parsePageSizeParam(pageSizeParam);
   const search = parseSearchParam(q);
-  const { items: customers, totalCount } = await getCustomers(page, pageSize, search);
+  const [{ items: customers, totalCount }, permissionKeys] = await Promise.all([
+    getCustomers(page, pageSize, search),
+    getCurrentPermissionKeys(),
+  ]);
+  const canManageSensitive = permissionKeys.has("manage_sensitive");
 
   return (
     <div className="flex flex-col gap-6 p-8">
@@ -34,7 +39,7 @@ export default async function CustomersPage({ searchParams }: CustomersPageProps
         currentPageSize={pageSize}
       />
       <Card className="p-4 shadow-sm">
-        <CustomersTable customers={customers} search={search} />
+        <CustomersTable customers={customers} search={search} canManageSensitive={canManageSensitive} />
       </Card>
       <TablePagination
         page={page}

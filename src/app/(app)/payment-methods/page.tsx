@@ -4,9 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PaymentMethodsTable } from "@/features/payments/PaymentMethodsTable";
 import { getPaymentMethods } from "@/features/payments/queries";
+import { getCurrentPermissionKeys } from "@/lib/require-permission";
 
 export default async function PaymentMethodsPage() {
-  const paymentMethods = await getPaymentMethods();
+  const [paymentMethods, permissionKeys] = await Promise.all([
+    getPaymentMethods(),
+    getCurrentPermissionKeys(),
+  ]);
+  const canManageSensitive = permissionKeys.has("manage_sensitive");
 
   return (
     <div className="flex flex-col gap-6 p-8">
@@ -15,7 +20,7 @@ export default async function PaymentMethodsPage() {
         <Button nativeButton={false} render={<Link href="/payment-methods/new">Nova forma de pagamento</Link>} />
       </div>
       <Card className="p-4 shadow-sm">
-        <PaymentMethodsTable paymentMethods={paymentMethods} />
+        <PaymentMethodsTable paymentMethods={paymentMethods} canManageSensitive={canManageSensitive} />
       </Card>
     </div>
   );

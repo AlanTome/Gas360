@@ -18,6 +18,7 @@ import {
   getSalesByPaymentMethod,
   getSalesByProduct,
 } from "@/features/reports/queries";
+import { requirePermission } from "@/lib/require-permission";
 import { getCurrentMonthRange } from "@/utils/date-range";
 import { formatCurrency } from "@/utils/format-currency";
 
@@ -32,6 +33,7 @@ function formatDate(value: string) {
 }
 
 export default async function ReportsPage({ searchParams }: ReportsPageProps) {
+  await requirePermission("view_financial");
   const { start: startParam, end: endParam } = await searchParams;
   const defaultRange = getCurrentMonthRange();
   const start = startParam || defaultRange.start;

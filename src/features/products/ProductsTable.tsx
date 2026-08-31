@@ -20,9 +20,10 @@ import type { getProductsWithStock } from "./queries";
 type ProductsTableProps = {
   products: Awaited<ReturnType<typeof getProductsWithStock>>["items"];
   search?: string;
+  canManageSensitive: boolean;
 };
 
-export function ProductsTable({ products, search }: ProductsTableProps) {
+export function ProductsTable({ products, search, canManageSensitive }: ProductsTableProps) {
   if (products.length === 0) {
     return (
       <p className="text-muted-foreground">
@@ -62,26 +63,30 @@ export function ProductsTable({ products, search }: ProductsTableProps) {
               </Badge>
             </TableCell>
             <TableCell className="flex justify-end gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                nativeButton={false} render={<Link href={`/products/${product.id}/edit`}>Editar</Link>}
-              />
-              {product.active ? (
-                <ConfirmActionButton
-                  action={setProductActive.bind(null, product.id, false, product.name)}
-                  label="Inativar"
-                  title={`Inativar ${product.name}?`}
-                  description="O produto deixa de aparecer para venda, compra e ajuste de estoque. Você pode reativar quando quiser."
-                  confirmLabel="Inativar"
-                  successMessage="Produto inativado."
-                />
-              ) : (
-                <ActionButton
-                  action={setProductActive.bind(null, product.id, true, product.name)}
-                  label="Ativar"
-                  successMessage="Produto ativado."
-                />
+              {canManageSensitive && (
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    nativeButton={false} render={<Link href={`/products/${product.id}/edit`}>Editar</Link>}
+                  />
+                  {product.active ? (
+                    <ConfirmActionButton
+                      action={setProductActive.bind(null, product.id, false, product.name)}
+                      label="Inativar"
+                      title={`Inativar ${product.name}?`}
+                      description="O produto deixa de aparecer para venda, compra e ajuste de estoque. Você pode reativar quando quiser."
+                      confirmLabel="Inativar"
+                      successMessage="Produto inativado."
+                    />
+                  ) : (
+                    <ActionButton
+                      action={setProductActive.bind(null, product.id, true, product.name)}
+                      label="Ativar"
+                      successMessage="Produto ativado."
+                    />
+                  )}
+                </>
               )}
             </TableCell>
           </TableRow>

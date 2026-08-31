@@ -3,6 +3,7 @@ import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { AuditLogTable } from "@/features/audit/AuditLogTable";
 import { getAuditLogs } from "@/features/audit/queries";
+import { requirePermission } from "@/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,7 @@ type AuditPageProps = {
 };
 
 export default async function AuditPage({ searchParams }: AuditPageProps) {
+  await requirePermission("view_audit");
   const { page: pageParam, pageSize: pageSizeParam, q } = await searchParams;
   const page = parsePageParam(pageParam);
   const pageSize = parsePageSizeParam(pageSizeParam);

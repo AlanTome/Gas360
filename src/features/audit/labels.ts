@@ -14,4 +14,6 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   purchase: "Compra",
   sale: "Venda",
   inventory_movement: "Estoque",
+  user: "Usuário",
+  role: "Papel",
 };

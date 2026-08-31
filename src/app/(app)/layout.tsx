@@ -5,7 +5,8 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { db } from "@/db/client";
-import { users } from "@/db/schema";
+import { roles, users } from "@/db/schema";
+import { getUserPermissionKeys } from "@/features/permissions/queries";
 import { getSessionUserId } from "@/lib/session";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -14,12 +15,25 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     redirect("/login");
   }
 
-  const [user] = await db.select({ name: users.name }).from(users).where(eq(users.id, userId));
+  const [[user], permissionKeys] = await Promise.all([
+    db
+      .select({ name: users.name, avatarImage: users.avatarImage, roleName: roles.name })
+      .from(users)
+      .innerJoin(roles, eq(roles.id, users.roleId))
+      .where(eq(users.id, userId)),
+    getUserPermissionKeys(userId),
+  ]);
 
   return (
     <TooltipProvider>
       <SidebarProvider>
-        <AppSidebar userName={user?.name ?? "Usuário"} />
+        <AppSidebar
+          userId={userId}
+          userName={user?.name ?? "Usuário"}
+          roleName={user?.roleName ?? ""}
+          hasAvatar={user?.avatarImage != null}
+          permissionKeys={[...permissionKeys]}
+        />
         <SidebarInset>
           <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-card px-4 print:hidden">
             <SidebarTrigger />

@@ -8,6 +8,7 @@ import { customers } from "@/db/schema";
 import { logAudit } from "@/lib/audit";
 import { getCurrentUserId } from "@/lib/current-user";
 import { redirectWithToast } from "@/lib/redirect-with-toast";
+import { requireActionPermission } from "@/lib/require-action-permission";
 
 import { customerFormSchema } from "./schema";
 
@@ -96,7 +97,7 @@ export async function updateCustomer(
 }
 
 export async function setCustomerActive(id: number, active: boolean, name: string): Promise<void> {
-  const userId = await getCurrentUserId();
+  const userId = await requireActionPermission("manage_sensitive");
   await db.update(customers).set({ active }).where(eq(customers.id, id));
   await logAudit({
     userId,

@@ -7,3 +7,4 @@ export * from "./payment-methods";
 export * from "./sales";
 export * from "./expenses";
 export * from "./audit-logs";
+export * from "./roles";

@@ -12,8 +12,10 @@ import { RecentSalesCard } from "@/features/dashboard/RecentSalesCard";
 import { StatCard } from "@/features/dashboard/StatCard";
 import { TopProductsCard } from "@/features/dashboard/TopProductsCard";
 import { getExpensesInRange, getSalesByPaymentMethod, getSalesByProduct } from "@/features/reports/queries";
+import { getUserPermissionKeys } from "@/features/permissions/queries";
 import { getLowStockProducts } from "@/features/products/queries";
 import { getRecentSales } from "@/features/sales/queries";
+import { getSessionUserId } from "@/lib/session";
 import { formatDateParam, getCurrentMonthRange, shiftDate } from "@/utils/date-range";
 import { formatCurrency } from "@/utils/format-currency";
 
@@ -29,12 +31,16 @@ function getGreeting(): string {
 }
 
 export default async function Home() {
+  const userId = await getSessionUserId();
+  const permissionKeys = userId ? await getUserPermissionKeys(userId) : new Set();
+  const canViewFinancial = permissionKeys.has("view_financial");
+
   const todayStr = formatDateParam(new Date());
   const sevenDaysAgoStr = shiftDate(todayStr, -6);
   const monthRange = getCurrentMonthRange();
 
   const [
-    { today, yesterday },
+    financialToday,
     dailyRevenue,
     todayPaymentBreakdown,
     lowStockProducts,
@@ -42,16 +48,16 @@ export default async function Home() {
     monthExpenses,
     recentSales,
   ] = await Promise.all([
-    getTodayVsYesterday(),
-    getDailyRevenue(7),
-    getSalesByPaymentMethod(todayStr, todayStr),
+    canViewFinancial ? getTodayVsYesterday() : null,
+    canViewFinancial ? getDailyRevenue(7) : null,
+    canViewFinancial ? getSalesByPaymentMethod(todayStr, todayStr) : null,
     getLowStockProducts(LOW_STOCK_THRESHOLD),
     getSalesByProduct(sevenDaysAgoStr, todayStr),
     getExpensesInRange(monthRange.start, monthRange.end),
     getRecentSales(5),
   ]);
 
-  const chartData = dailyRevenue.map((point) => ({
+  const chartData = (dailyRevenue ?? []).map((point) => ({
     label: new Date(`${point.date}T00:00:00`).toLocaleDateString("pt-BR", {
       day: "2-digit",
       month: "2-digit",
@@ -75,54 +81,70 @@ export default async function Home() {
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard
-          label="Faturamento hoje"
-          value={formatCurrency(today.revenue)}
-          icon={CircleDollarSign}
-          iconClassName="bg-[var(--chart-series-1)]"
-          trendPercent={calculateTrendPercent(today.revenue, yesterday.revenue)}
-          helper="vs ontem"
-        />
-        <StatCard
-          label="Lucro líquido hoje"
-          value={formatCurrency(today.netProfit)}
-          icon={TrendingUp}
-          iconClassName="bg-[var(--chart-series-3)]"
-          trendPercent={calculateTrendPercent(today.netProfit, yesterday.netProfit)}
-          helper="vs ontem"
-        />
-        <StatCard
-          label="Vendas hoje"
-          value={String(today.salesCount)}
-          icon={ShoppingBag}
-          iconClassName="bg-[var(--chart-series-4)]"
-          trendPercent={calculateTrendPercent(today.salesCount, yesterday.salesCount)}
-          helper="vs ontem"
-        />
-        <StatCard
-          label="Ticket médio"
-          value={formatCurrency(today.averageTicket)}
-          icon={Tag}
-          iconClassName="bg-[var(--chart-series-2)]"
-          trendPercent={calculateTrendPercent(today.averageTicket, yesterday.averageTicket)}
-          helper="vs ontem"
-        />
-      </div>
+      {canViewFinancial && financialToday && (
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <StatCard
+            label="Faturamento hoje"
+            value={formatCurrency(financialToday.today.revenue)}
+            icon={CircleDollarSign}
+            iconClassName="bg-[var(--chart-series-1)]"
+            trendPercent={calculateTrendPercent(
+              financialToday.today.revenue,
+              financialToday.yesterday.revenue,
+            )}
+            helper="vs ontem"
+          />
+          <StatCard
+            label="Lucro líquido hoje"
+            value={formatCurrency(financialToday.today.netProfit)}
+            icon={TrendingUp}
+            iconClassName="bg-[var(--chart-series-3)]"
+            trendPercent={calculateTrendPercent(
+              financialToday.today.netProfit,
+              financialToday.yesterday.netProfit,
+            )}
+            helper="vs ontem"
+          />
+          <StatCard
+            label="Vendas hoje"
+            value={String(financialToday.today.salesCount)}
+            icon={ShoppingBag}
+            iconClassName="bg-[var(--chart-series-4)]"
+            trendPercent={calculateTrendPercent(
+              financialToday.today.salesCount,
+              financialToday.yesterday.salesCount,
+            )}
+            helper="vs ontem"
+          />
+          <StatCard
+            label="Ticket médio"
+            value={formatCurrency(financialToday.today.averageTicket)}
+            icon={Tag}
+            iconClassName="bg-[var(--chart-series-2)]"
+            trendPercent={calculateTrendPercent(
+              financialToday.today.averageTicket,
+              financialToday.yesterday.averageTicket,
+            )}
+            helper="vs ontem"
+          />
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="flex flex-col gap-6 lg:col-span-2">
-          <div className="rounded-xl border bg-card p-4 shadow-sm">
-            <div className="mb-2 flex items-center justify-between">
-              <h2 className="text-sm font-semibold">Faturamento — últimos 7 dias</h2>
+        {canViewFinancial && todayPaymentBreakdown && (
+          <div className="flex flex-col gap-6 lg:col-span-2">
+            <div className="rounded-xl border bg-card p-4 shadow-sm">
+              <div className="mb-2 flex items-center justify-between">
+                <h2 className="text-sm font-semibold">Faturamento — últimos 7 dias</h2>
+              </div>
+              <DailyRevenueChart data={chartData} />
             </div>
-            <DailyRevenueChart data={chartData} />
+            <div className="rounded-xl border bg-card p-4 shadow-sm">
+              <h2 className="mb-3 text-sm font-semibold">Formas de pagamento hoje</h2>
+              <PaymentMethodDonut data={todayPaymentBreakdown} />
+            </div>
           </div>
-          <div className="rounded-xl border bg-card p-4 shadow-sm">
-            <h2 className="mb-3 text-sm font-semibold">Formas de pagamento hoje</h2>
-            <PaymentMethodDonut data={todayPaymentBreakdown} />
-          </div>
-        </div>
+        )}
         <div className="flex flex-col gap-6">
           <QuickActionsCard />
           <LowStockCard products={lowStockProducts} threshold={LOW_STOCK_THRESHOLD} />

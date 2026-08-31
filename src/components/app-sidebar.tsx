@@ -10,11 +10,13 @@ import {
   History,
   Home,
   LineChart,
+  Lock,
   LogOut,
   Package,
   Receipt,
   ShoppingCart,
   Truck,
+  User,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -23,6 +25,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -35,11 +38,13 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { logout } from "@/features/auth/actions";
+import type { PermissionKey } from "@/lib/permissions";
 
 type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
+  requires?: PermissionKey;
 };
 
 const navItems: NavItem[] = [
@@ -49,11 +54,13 @@ const navItems: NavItem[] = [
   { href: "/products", label: "Produtos", icon: Package },
   { href: "/inventory", label: "Estoque", icon: Boxes },
   { href: "/purchases", label: "Compras", icon: Truck },
-  { href: "/finance", label: "Financeiro", icon: LineChart },
+  { href: "/finance", label: "Financeiro", icon: LineChart, requires: "view_financial" },
   { href: "/expenses", label: "Despesas", icon: Receipt },
   { href: "/payment-methods", label: "Formas de pagamento", icon: CreditCard },
-  { href: "/reports", label: "Relatórios", icon: FileText },
-  { href: "/audit", label: "Auditoria", icon: History },
+  { href: "/reports", label: "Relatórios", icon: FileText, requires: "view_financial" },
+  { href: "/audit", label: "Auditoria", icon: History, requires: "view_audit" },
+  { href: "/users", label: "Usuários", icon: Users, requires: "manage_users" },
+  { href: "/permissions", label: "Permissões", icon: Lock, requires: "manage_users" },
 ];
 
 function isActivePath(pathname: string, href: string) {
@@ -62,11 +69,17 @@ function isActivePath(pathname: string, href: string) {
 }
 
 type AppSidebarProps = {
+  userId: number;
   userName: string;
+  roleName: string;
+  hasAvatar: boolean;
+  permissionKeys: PermissionKey[];
 };
 
-export function AppSidebar({ userName }: AppSidebarProps) {
+export function AppSidebar({ userId, userName, roleName, hasAvatar, permissionKeys }: AppSidebarProps) {
   const pathname = usePathname();
+  const permissionSet = new Set(permissionKeys);
+  const visibleItems = navItems.filter((item) => !item.requires || permissionSet.has(item.requires));
 
   return (
     <Sidebar collapsible="icon" className="print:hidden">
@@ -101,7 +114,7 @@ export function AppSidebar({ userName }: AppSidebarProps) {
       </SidebarHeader>
       <SidebarContent className="gap-0 px-2">
         <SidebarMenu>
-          {navItems.map((item) => (
+          {visibleItems.map((item) => (
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 isActive={isActivePath(pathname, item.href)}
@@ -121,20 +134,35 @@ export function AppSidebar({ userName }: AppSidebarProps) {
         <DropdownMenu>
           <DropdownMenuTrigger className="flex w-full cursor-pointer items-center gap-2 rounded-lg p-2 text-left hover:bg-sidebar-accent group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0">
             <div className="relative size-9 shrink-0 overflow-hidden rounded-full bg-sidebar-accent">
-              <Image
-                src="/mascot-entregador.png"
-                alt=""
-                width={80}
-                height={102}
-                className="absolute -top-[16px] -left-[23px] h-auto w-[82px] max-w-none object-cover"
-              />
+              {hasAvatar ? (
+                <Image
+                  src={`/api/avatar/${userId}`}
+                  alt=""
+                  fill
+                  className="object-cover"
+                  unoptimized
+                />
+              ) : (
+                <Image
+                  src="/mascot-entregador.png"
+                  alt=""
+                  width={80}
+                  height={102}
+                  className="absolute -top-[16px] -left-[23px] h-auto w-[82px] max-w-none object-cover"
+                />
+              )}
             </div>
             <div className="flex flex-col gap-0 leading-none group-data-[collapsible=icon]:hidden">
               <span className="text-sm font-medium text-sidebar-foreground">{userName}</span>
-              <span className="text-xs text-sidebar-foreground/60">Administrador</span>
+              <span className="text-xs text-sidebar-foreground/60">{roleName}</span>
             </div>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" side="top" className="w-56">
+            <DropdownMenuItem render={<Link href="/profile" />}>
+              <User />
+              Editar perfil
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onClick={() => logout()}>
               <LogOut />
               Sair

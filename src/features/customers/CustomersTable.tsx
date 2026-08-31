@@ -19,9 +19,10 @@ import type { getCustomers } from "./queries";
 type CustomersTableProps = {
   customers: Awaited<ReturnType<typeof getCustomers>>["items"];
   search?: string;
+  canManageSensitive: boolean;
 };
 
-export function CustomersTable({ customers, search }: CustomersTableProps) {
+export function CustomersTable({ customers, search, canManageSensitive }: CustomersTableProps) {
   if (customers.length === 0) {
     return (
       <p className="text-muted-foreground">
@@ -59,22 +60,23 @@ export function CustomersTable({ customers, search }: CustomersTableProps) {
                 nativeButton={false}
                 render={<Link href={`/customers/${customer.id}/edit`}>Editar</Link>}
               />
-              {customer.active ? (
-                <ConfirmActionButton
-                  action={setCustomerActive.bind(null, customer.id, false, customer.name)}
-                  label="Inativar"
-                  title={`Inativar ${customer.name}?`}
-                  description="O cliente deixa de aparecer para seleção em novas vendas. Você pode reativar quando quiser."
-                  confirmLabel="Inativar"
-                  successMessage="Cliente inativado."
-                />
-              ) : (
-                <ActionButton
-                  action={setCustomerActive.bind(null, customer.id, true, customer.name)}
-                  label="Ativar"
-                  successMessage="Cliente ativado."
-                />
-              )}
+              {canManageSensitive &&
+                (customer.active ? (
+                  <ConfirmActionButton
+                    action={setCustomerActive.bind(null, customer.id, false, customer.name)}
+                    label="Inativar"
+                    title={`Inativar ${customer.name}?`}
+                    description="O cliente deixa de aparecer para seleção em novas vendas. Você pode reativar quando quiser."
+                    confirmLabel="Inativar"
+                    successMessage="Cliente inativado."
+                  />
+                ) : (
+                  <ActionButton
+                    action={setCustomerActive.bind(null, customer.id, true, customer.name)}
+                    label="Ativar"
+                    successMessage="Cliente ativado."
+                  />
+                ))}
             </TableCell>
           </TableRow>
         ))}

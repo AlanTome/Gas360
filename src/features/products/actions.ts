@@ -8,6 +8,7 @@ import { inventoryMovements, products } from "@/db/schema";
 import { logAudit } from "@/lib/audit";
 import { getCurrentUserId } from "@/lib/current-user";
 import { redirectWithToast } from "@/lib/redirect-with-toast";
+import { requireActionPermission } from "@/lib/require-action-permission";
 
 import { productFormSchema, type ProductFormValues } from "./schema";
 
@@ -100,7 +101,7 @@ export async function updateProduct(
     return { errors: parsed.errors };
   }
 
-  const userId = await getCurrentUserId();
+  const userId = await requireActionPermission("manage_sensitive");
 
   await db
     .update(products)
@@ -126,7 +127,7 @@ export async function updateProduct(
 }
 
 export async function setProductActive(id: number, active: boolean, name: string): Promise<void> {
-  const userId = await getCurrentUserId();
+  const userId = await requireActionPermission("manage_sensitive");
   await db.update(products).set({ active }).where(eq(products.id, id));
   await logAudit({
     userId,

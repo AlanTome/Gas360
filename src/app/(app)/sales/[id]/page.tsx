@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cancelSale } from "@/features/sales/actions";
 import { getSaleById, getSaleItems, getSalePayment } from "@/features/sales/queries";
 import { getCustomerById } from "@/features/customers/queries";
+import { getCurrentPermissionKeys } from "@/lib/require-permission";
 import { formatCurrency } from "@/utils/format-currency";
 
 type SaleDetailsPageProps = {
@@ -21,11 +22,13 @@ export default async function SaleDetailsPage({ params }: SaleDetailsPageProps) 
     notFound();
   }
 
-  const [items, payment, customer] = await Promise.all([
+  const [items, payment, customer, permissionKeys] = await Promise.all([
     getSaleItems(sale.id),
     getSalePayment(sale.id),
     sale.customerId ? getCustomerById(sale.customerId) : Promise.resolve(undefined),
+    getCurrentPermissionKeys(),
   ]);
+  const canManageSensitive = permissionKeys.has("manage_sensitive");
 
   return (
     <div className="flex flex-col gap-6 p-8">
@@ -50,7 +53,7 @@ export default async function SaleDetailsPage({ params }: SaleDetailsPageProps) 
           >
             {sale.status === "completed" ? "Concluída" : "Cancelada"}
           </Badge>
-          {sale.status === "completed" && (
+          {sale.status === "completed" && canManageSensitive && (
             <ConfirmActionButton
               action={cancelSale.bind(null, sale.id)}
               label="Cancelar venda"

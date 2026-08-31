@@ -15,6 +15,7 @@ import {
 import { logAudit } from "@/lib/audit";
 import { getCurrentUserId } from "@/lib/current-user";
 import { redirectWithToast } from "@/lib/redirect-with-toast";
+import { requireActionPermission } from "@/lib/require-action-permission";
 import { formatCurrency } from "@/utils/format-currency";
 
 import { saleFormSchema } from "./schema";
@@ -144,7 +145,7 @@ export async function createSale(
 }
 
 export async function cancelSale(id: number): Promise<void> {
-  const userId = await getCurrentUserId();
+  const userId = await requireActionPermission("manage_sensitive");
 
   await db.transaction(async (tx) => {
     const [sale] = await tx.select().from(sales).where(eq(sales.id, id));

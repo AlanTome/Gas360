@@ -1,8 +1,9 @@
+import { eq } from "drizzle-orm";
 import "dotenv/config";
 
 import { hashPassword } from "../lib/password";
 import { db } from "./client";
-import { paymentMethods, users } from "./schema";
+import { paymentMethods, roles, users } from "./schema";
 
 async function seedUser() {
   const existing = await db.select().from(users).limit(1);
@@ -20,9 +21,14 @@ async function seedUser() {
     );
   }
 
+  const [adminRole] = await db.select().from(roles).where(eq(roles.name, "Administrador"));
+  if (!adminRole) {
+    throw new Error("Papel 'Administrador' não encontrado — rode as migrações antes do seed.");
+  }
+
   const [owner] = await db
     .insert(users)
-    .values({ name: "Proprietário", email, passwordHash: hashPassword(password) })
+    .values({ name: "Proprietário", email, passwordHash: hashPassword(password), roleId: adminRole.id })
     .returning({ id: users.id, name: users.name, email: users.email });
   console.log("Usuário criado:", owner);
 }

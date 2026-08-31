@@ -18,9 +18,10 @@ import type { getPaymentMethods } from "./queries";
 
 type PaymentMethodsTableProps = {
   paymentMethods: Awaited<ReturnType<typeof getPaymentMethods>>;
+  canManageSensitive: boolean;
 };
 
-export function PaymentMethodsTable({ paymentMethods }: PaymentMethodsTableProps) {
+export function PaymentMethodsTable({ paymentMethods, canManageSensitive }: PaymentMethodsTableProps) {
   if (paymentMethods.length === 0) {
     return <p className="text-muted-foreground">Nenhuma forma de pagamento cadastrada ainda.</p>;
   }
@@ -46,26 +47,30 @@ export function PaymentMethodsTable({ paymentMethods }: PaymentMethodsTableProps
               </Badge>
             </TableCell>
             <TableCell className="flex justify-end gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                nativeButton={false} render={<Link href={`/payment-methods/${method.id}/edit`}>Editar</Link>}
-              />
-              {method.active ? (
-                <ConfirmActionButton
-                  action={setPaymentMethodActive.bind(null, method.id, false, method.name)}
-                  label="Inativar"
-                  title={`Inativar ${method.name}?`}
-                  description="A forma de pagamento deixa de aparecer para seleção em novas vendas. Você pode reativar quando quiser."
-                  confirmLabel="Inativar"
-                  successMessage="Forma de pagamento inativada."
-                />
-              ) : (
-                <ActionButton
-                  action={setPaymentMethodActive.bind(null, method.id, true, method.name)}
-                  label="Ativar"
-                  successMessage="Forma de pagamento ativada."
-                />
+              {canManageSensitive && (
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    nativeButton={false} render={<Link href={`/payment-methods/${method.id}/edit`}>Editar</Link>}
+                  />
+                  {method.active ? (
+                    <ConfirmActionButton
+                      action={setPaymentMethodActive.bind(null, method.id, false, method.name)}
+                      label="Inativar"
+                      title={`Inativar ${method.name}?`}
+                      description="A forma de pagamento deixa de aparecer para seleção em novas vendas. Você pode reativar quando quiser."
+                      confirmLabel="Inativar"
+                      successMessage="Forma de pagamento inativada."
+                    />
+                  ) : (
+                    <ActionButton
+                      action={setPaymentMethodActive.bind(null, method.id, true, method.name)}
+                      label="Ativar"
+                      successMessage="Forma de pagamento ativada."
+                    />
+                  )}
+                </>
               )}
             </TableCell>
           </TableRow>

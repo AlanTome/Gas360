@@ -20,9 +20,10 @@ import type { getExpenses } from "./queries";
 type ExpensesTableProps = {
   expenses: Awaited<ReturnType<typeof getExpenses>>["items"];
   search?: string;
+  canManageSensitive: boolean;
 };
 
-export function ExpensesTable({ expenses, search }: ExpensesTableProps) {
+export function ExpensesTable({ expenses, search, canManageSensitive }: ExpensesTableProps) {
   if (expenses.length === 0) {
     return (
       <p className="text-muted-foreground">
@@ -61,22 +62,23 @@ export function ExpensesTable({ expenses, search }: ExpensesTableProps) {
                 size="sm"
                 nativeButton={false} render={<Link href={`/expenses/${expense.id}/edit`}>Editar</Link>}
               />
-              {expense.active ? (
-                <ConfirmActionButton
-                  action={setExpenseActive.bind(null, expense.id, false, expense.description)}
-                  label="Inativar"
-                  title="Inativar esta despesa?"
-                  description="A despesa deixa de entrar nos cálculos financeiros do período. Você pode reativar quando quiser."
-                  confirmLabel="Inativar"
-                  successMessage="Despesa inativada."
-                />
-              ) : (
-                <ActionButton
-                  action={setExpenseActive.bind(null, expense.id, true, expense.description)}
-                  label="Ativar"
-                  successMessage="Despesa ativada."
-                />
-              )}
+              {canManageSensitive &&
+                (expense.active ? (
+                  <ConfirmActionButton
+                    action={setExpenseActive.bind(null, expense.id, false, expense.description)}
+                    label="Inativar"
+                    title="Inativar esta despesa?"
+                    description="A despesa deixa de entrar nos cálculos financeiros do período. Você pode reativar quando quiser."
+                    confirmLabel="Inativar"
+                    successMessage="Despesa inativada."
+                  />
+                ) : (
+                  <ActionButton
+                    action={setExpenseActive.bind(null, expense.id, true, expense.description)}
+                    label="Ativar"
+                    successMessage="Despesa ativada."
+                  />
+                ))}
             </TableCell>
           </TableRow>
         ))}

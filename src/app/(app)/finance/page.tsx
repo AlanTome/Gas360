@@ -5,6 +5,7 @@ import { MonthlyTrendChart } from "@/features/finance/MonthlyTrendChart";
 import { MonthlyTrendTable } from "@/features/finance/MonthlyTrendTable";
 import { StatCard } from "@/features/finance/StatCard";
 import { getFinancialSummary, getMonthlySummaries } from "@/features/finance/queries";
+import { requirePermission } from "@/lib/require-permission";
 import {
   formatMonthLabel,
   formatMonthParam,
@@ -23,6 +24,7 @@ type FinancePageProps = {
 };
 
 export default async function FinancePage({ searchParams }: FinancePageProps) {
+  await requirePermission("view_financial");
   const { month: monthParam } = await searchParams;
   const { year, month } = parseMonthParam(monthParam);
   const { start, end } = getMonthRange(year, month);
