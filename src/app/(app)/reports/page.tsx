@@ -135,6 +135,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
               <TableHeader>
                 <TableRow>
                   <TableHead>Forma de pagamento</TableHead>
+                  <TableHead>Unidades vendidas</TableHead>
                   <TableHead>Total recebido</TableHead>
                 </TableRow>
               </TableHeader>
@@ -142,6 +143,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
                 {salesByPaymentMethod.map((row) => (
                   <TableRow key={row.paymentMethodId}>
                     <TableCell className="font-medium">{row.paymentMethodName}</TableCell>
+                    <TableCell>{row.quantity}</TableCell>
                     <TableCell>{formatCurrency(row.total)}</TableCell>
                   </TableRow>
                 ))}
