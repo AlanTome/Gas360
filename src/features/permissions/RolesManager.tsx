@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 import type { PermissionKey } from "@/lib/permissions";
 
 import { createRole, deleteRole, setRolePermission, type RoleFormState } from "./actions";
@@ -99,6 +100,7 @@ function RoleCard({ role, allPermissions }: { role: Role; allPermissions: Permis
 
 function CreateRoleForm() {
   const [state, formAction, isPending] = useActionState(createRole, initialState);
+  useFormErrorToast(state.errors);
 
   return (
     <form action={formAction} className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm">

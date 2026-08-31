@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 
 import { login, type LoginFormState } from "./actions";
 
@@ -14,6 +15,7 @@ const initialState: LoginFormState = {};
 
 export function LoginForm() {
   const [state, formAction, isPending] = useActionState(login, initialState);
+  useFormErrorToast(state.errors, "Não foi possível entrar. Verifique os dados informados.");
   const [showPassword, setShowPassword] = useState(false);
 
   return (

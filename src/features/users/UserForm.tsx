@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 
 import type { UserFormState } from "./actions";
 
@@ -37,6 +38,7 @@ const initialState: UserFormState = {};
 
 export function UserForm({ action, roles, user, submitLabel }: UserFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
+  useFormErrorToast(state.errors);
 
   return (
     <form action={formAction} className="flex max-w-md flex-col gap-4">

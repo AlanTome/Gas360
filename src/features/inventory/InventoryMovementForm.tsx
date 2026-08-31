@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 
 import { createInventoryAdjustment, type InventoryAdjustmentFormState } from "./actions";
 
@@ -28,6 +29,7 @@ const initialState: InventoryAdjustmentFormState = {};
 
 export function InventoryMovementForm({ products }: InventoryMovementFormProps) {
   const [state, formAction, isPending] = useActionState(createInventoryAdjustment, initialState);
+  useFormErrorToast(state.errors);
 
   return (
     <form action={formAction} className="flex max-w-md flex-col gap-4">

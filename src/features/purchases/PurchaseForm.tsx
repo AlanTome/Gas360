@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 import { formatCurrency } from "@/utils/format-currency";
 import { todayDateInputValue } from "@/utils/today-date-input-value";
 
@@ -35,6 +36,7 @@ const initialState: PurchaseFormState = {};
 
 export function PurchaseForm({ products }: PurchaseFormProps) {
   const [state, formAction, isPending] = useActionState(createPurchase, initialState);
+  useFormErrorToast(state.errors);
   const [items, setItems] = useState<PurchaseFormItemWithName[]>([]);
   const [productId, setProductId] = useState("");
   const [quantity, setQuantity] = useState("");

@@ -6,6 +6,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 
 import { updateProfile, type ProfileFormState } from "./actions";
 
@@ -19,6 +20,7 @@ type ProfileFormProps = {
 
 export function ProfileForm({ userId, name, hasAvatar }: ProfileFormProps) {
   const [state, formAction, isPending] = useActionState(updateProfile, initialState);
+  useFormErrorToast(state.errors);
   const [preview, setPreview] = useState<string | null>(null);
   const [cacheBust] = useState(() => Date.now());
 

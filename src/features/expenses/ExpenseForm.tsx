@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 import { todayDateInputValue } from "@/utils/today-date-input-value";
 
 import type { ExpenseFormState } from "./actions";
@@ -25,6 +26,7 @@ const initialState: ExpenseFormState = {};
 
 export function ExpenseForm({ action, expense, submitLabel }: ExpenseFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
+  useFormErrorToast(state.errors);
 
   return (
     <form action={formAction} className="flex max-w-md flex-col gap-4">
