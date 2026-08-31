@@ -1,5 +1,5 @@
 export const PAGE_SIZE_OPTIONS = [5, 10, 15, 20] as const;
-export const DEFAULT_PAGE_SIZE = 20;
+export const DEFAULT_PAGE_SIZE = 5;
 
 export function parsePageParam(value: string | undefined): number {
   const page = Number(value);
