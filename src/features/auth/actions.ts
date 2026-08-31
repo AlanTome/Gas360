@@ -5,13 +5,19 @@ import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
-import { verifyPassword } from "@/lib/password";
+import { hashPassword, verifyPassword } from "@/lib/password";
 import { clearSessionCookie, setSessionCookie } from "@/lib/session";
 
 import { loginFormSchema } from "./schema";
 
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
+
+// Usado quando o e-mail não existe, pra rodar o mesmo cálculo de hash (lento
+// de propósito) que rodaria pra um e-mail real — sem isso, a resposta pra um
+// e-mail inexistente volta mais rápido que pra uma senha errada, dando pra
+// descobrir por tempo de resposta quais e-mails têm conta.
+const DUMMY_PASSWORD_HASH = hashPassword("senha-falsa-so-para-igualar-o-tempo-de-resposta");
 
 export type LoginFormState = {
   errors?: Record<string, string[]>;
@@ -40,7 +46,9 @@ export async function login(_prevState: LoginFormState, formData: FormData): Pro
     };
   }
 
-  if (!user || !verifyPassword(result.data.password, user.passwordHash)) {
+  const passwordMatches = verifyPassword(result.data.password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
+
+  if (!user || !passwordMatches) {
     if (user) {
       const attempts = user.failedLoginAttempts + 1;
       const shouldLock = attempts >= MAX_FAILED_ATTEMPTS;
@@ -63,7 +71,7 @@ export async function login(_prevState: LoginFormState, formData: FormData): Pro
   }
 
   const remember = formData.get("remember") === "on";
-  await setSessionCookie(user.id, remember);
+  await setSessionCookie(user.id, user.passwordChangedAt, remember);
   redirect("/");
 }
 

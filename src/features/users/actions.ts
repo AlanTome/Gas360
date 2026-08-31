@@ -90,7 +90,9 @@ export async function updateUser(
         name: result.data.name,
         email: result.data.email,
         roleId: result.data.roleId,
-        ...(result.data.password ? { passwordHash: hashPassword(result.data.password) } : {}),
+        ...(result.data.password
+          ? { passwordHash: hashPassword(result.data.password), passwordChangedAt: new Date() }
+          : {}),
       })
       .where(eq(users.id, id));
   } catch (error) {

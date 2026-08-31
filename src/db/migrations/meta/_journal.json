@@ -71,6 +71,13 @@
       "when": 1788182636413,
       "tag": "0009_familiar_vivisector",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1788183857145,
+      "tag": "0010_gigantic_luke_cage",
+      "breakpoints": true
     }
   ]
 }
