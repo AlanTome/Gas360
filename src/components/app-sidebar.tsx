@@ -21,6 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { BrandLogo } from "@/components/brand-logo";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -89,23 +90,18 @@ export function AppSidebar({ userId, userName, roleName, hasAvatar, permissionKe
             <SidebarMenuButton
               size="lg"
               render={
-                <Link href="/">
+                <Link href="/" className="group-data-[collapsible=icon]:justify-center">
+                  <div className="group-data-[collapsible=icon]:hidden">
+                    <BrandLogo size="sm" />
+                  </div>
                   <Image
                     src="/logo-icon.png"
                     alt=""
                     width={32}
                     height={32}
-                    className="size-8 shrink-0"
+                    className="hidden size-8 shrink-0 group-data-[collapsible=icon]:block"
                     priority
                   />
-                  <div className="flex flex-col gap-0.5 leading-none group-data-[collapsible=icon]:hidden">
-                    <span className="font-semibold text-sidebar-foreground">
-                      Paulinho do Gás
-                    </span>
-                    <span className="text-xs text-sidebar-foreground/60">
-                      Entrega rápida e segura
-                    </span>
-                  </div>
                 </Link>
               }
             />

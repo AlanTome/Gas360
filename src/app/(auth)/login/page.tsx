@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { redirect } from "next/navigation";
 import { LayoutDashboard, Package, ShieldCheck, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
 
+import { BrandLogo } from "@/components/brand-logo";
 import { LoginForm } from "@/features/auth/LoginForm";
 import { getSessionUserId } from "@/lib/session";
 
@@ -44,15 +44,7 @@ export default async function LoginPage() {
     <>
       <div className="hidden w-1/2 flex-col justify-between bg-gradient-to-br from-[#0c2b63] to-[#0b2135] p-12 lg:flex">
         <div>
-          <div className="flex items-center gap-3">
-            <Image src="/logo-icon.png" alt="" width={56} height={56} priority />
-            <div>
-              <h1 className="text-2xl leading-tight font-bold text-white">
-                GÁS PAULINHO
-                <span className="block text-[#4d8bff]">DO GÁS</span>
-              </h1>
-            </div>
-          </div>
+          <BrandLogo size="lg" />
 
           <h2 className="mt-10 text-3xl leading-tight font-bold text-white">
             Gestão completa para sua distribuidora
@@ -89,9 +81,8 @@ export default async function LoginPage() {
       </div>
 
       <div className="flex w-full flex-col items-center justify-center bg-background p-8 lg:w-1/2">
-        <div className="mb-10 flex flex-col items-center gap-2 lg:hidden">
-          <Image src="/logo-icon.png" alt="Paulinho do Gás" width={64} height={64} priority />
-          <span className="font-bold text-foreground">Paulinho do Gás</span>
+        <div className="mb-10 rounded-2xl bg-[#0b2135] px-6 py-4 lg:hidden">
+          <BrandLogo size="sm" />
         </div>
 
         <div className="w-full max-w-sm">
