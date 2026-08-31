@@ -1,5 +1,6 @@
 import { PrintButton } from "@/components/print-button";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -95,24 +96,26 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
         {salesByProduct.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhuma venda no período.</p>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Produto</TableHead>
-                <TableHead>Quantidade</TableHead>
-                <TableHead>Receita</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {salesByProduct.map((row) => (
-                <TableRow key={row.productId}>
-                  <TableCell className="font-medium">{row.productName}</TableCell>
-                  <TableCell>{row.quantity}</TableCell>
-                  <TableCell>{formatCurrency(row.revenue)}</TableCell>
+          <Card className="p-4 shadow-sm">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Produto</TableHead>
+                  <TableHead>Quantidade</TableHead>
+                  <TableHead>Receita</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {salesByProduct.map((row) => (
+                  <TableRow key={row.productId}>
+                    <TableCell className="font-medium">{row.productName}</TableCell>
+                    <TableCell>{row.quantity}</TableCell>
+                    <TableCell>{formatCurrency(row.revenue)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
         )}
       </div>
 
@@ -121,22 +124,24 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
         {salesByPaymentMethod.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhuma venda no período.</p>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Forma de pagamento</TableHead>
-                <TableHead>Total recebido</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {salesByPaymentMethod.map((row) => (
-                <TableRow key={row.paymentMethodId}>
-                  <TableCell className="font-medium">{row.paymentMethodName}</TableCell>
-                  <TableCell>{formatCurrency(row.total)}</TableCell>
+          <Card className="p-4 shadow-sm">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Forma de pagamento</TableHead>
+                  <TableHead>Total recebido</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {salesByPaymentMethod.map((row) => (
+                  <TableRow key={row.paymentMethodId}>
+                    <TableCell className="font-medium">{row.paymentMethodName}</TableCell>
+                    <TableCell>{formatCurrency(row.total)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
         )}
       </div>
 
@@ -145,28 +150,30 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
         {periodExpenses.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhuma despesa no período.</p>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Data</TableHead>
-                <TableHead>Descrição</TableHead>
-                <TableHead>Valor</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {periodExpenses.map((expense) => (
-                <TableRow key={expense.id}>
-                  <TableCell>
-                    {new Date(expense.expenseDate).toLocaleDateString("pt-BR", {
-                      timeZone: "UTC",
-                    })}
-                  </TableCell>
-                  <TableCell className="font-medium">{expense.description}</TableCell>
-                  <TableCell>{formatCurrency(expense.amount)}</TableCell>
+          <Card className="p-4 shadow-sm">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Data</TableHead>
+                  <TableHead>Descrição</TableHead>
+                  <TableHead>Valor</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {periodExpenses.map((expense) => (
+                  <TableRow key={expense.id}>
+                    <TableCell>
+                      {new Date(expense.expenseDate).toLocaleDateString("pt-BR", {
+                        timeZone: "UTC",
+                      })}
+                    </TableCell>
+                    <TableCell className="font-medium">{expense.description}</TableCell>
+                    <TableCell>{formatCurrency(expense.amount)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
         )}
       </div>
     </div>

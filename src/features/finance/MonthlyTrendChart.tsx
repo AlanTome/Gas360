@@ -21,7 +21,7 @@ const dotStyle = { r: 4, strokeWidth: 2, stroke: "var(--chart-surface)" };
 
 export function MonthlyTrendChart({ data }: MonthlyTrendChartProps) {
   return (
-    <div className="h-80 w-full rounded-lg border p-4">
+    <div className="h-80 w-full rounded-xl border bg-card p-4 shadow-sm">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 16, left: 8, bottom: 8 }}>
           <CartesianGrid stroke="var(--chart-grid)" vertical={false} />

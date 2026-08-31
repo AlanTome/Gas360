@@ -1,5 +1,6 @@
 import { ListFilters } from "@/components/list-filters";
 import { TablePagination } from "@/components/table-pagination";
+import { Card } from "@/components/ui/card";
 import { AuditLogTable } from "@/features/audit/AuditLogTable";
 import { getAuditLogs } from "@/features/audit/queries";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
@@ -28,7 +29,9 @@ export default async function AuditPage({ searchParams }: AuditPageProps) {
         currentSearch={search ?? ""}
         currentPageSize={pageSize}
       />
-      <AuditLogTable logs={logs} search={search} />
+      <Card className="p-4 shadow-sm">
+        <AuditLogTable logs={logs} search={search} />
+      </Card>
       <TablePagination
         page={page}
         totalPages={getTotalPages(totalCount, pageSize)}

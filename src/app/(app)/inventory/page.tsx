@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ListFilters } from "@/components/list-filters";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { InventoryMovementsTable } from "@/features/inventory/InventoryMovementsTable";
 import { getInventoryMovements } from "@/features/inventory/queries";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
@@ -32,7 +33,9 @@ export default async function InventoryPage({ searchParams }: InventoryPageProps
         currentSearch={search ?? ""}
         currentPageSize={pageSize}
       />
-      <InventoryMovementsTable movements={movements} search={search} />
+      <Card className="p-4 shadow-sm">
+        <InventoryMovementsTable movements={movements} search={search} />
+      </Card>
       <TablePagination
         page={page}
         totalPages={getTotalPages(totalCount, pageSize)}

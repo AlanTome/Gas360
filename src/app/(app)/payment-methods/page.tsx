@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { PaymentMethodsTable } from "@/features/payments/PaymentMethodsTable";
 import { getPaymentMethods } from "@/features/payments/queries";
 
@@ -13,7 +14,9 @@ export default async function PaymentMethodsPage() {
         <h1 className="text-2xl font-semibold">Formas de pagamento</h1>
         <Button nativeButton={false} render={<Link href="/payment-methods/new">Nova forma de pagamento</Link>} />
       </div>
-      <PaymentMethodsTable paymentMethods={paymentMethods} />
+      <Card className="p-4 shadow-sm">
+        <PaymentMethodsTable paymentMethods={paymentMethods} />
+      </Card>
     </div>
   );
 }

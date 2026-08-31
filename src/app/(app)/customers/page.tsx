@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ListFilters } from "@/components/list-filters";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { CustomersTable } from "@/features/customers/CustomersTable";
 import { getCustomers } from "@/features/customers/queries";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
@@ -32,7 +33,9 @@ export default async function CustomersPage({ searchParams }: CustomersPageProps
         currentSearch={search ?? ""}
         currentPageSize={pageSize}
       />
-      <CustomersTable customers={customers} search={search} />
+      <Card className="p-4 shadow-sm">
+        <CustomersTable customers={customers} search={search} />
+      </Card>
       <TablePagination
         page={page}
         totalPages={getTotalPages(totalCount, pageSize)}

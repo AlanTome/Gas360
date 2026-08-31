@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ListFilters } from "@/components/list-filters";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { ExpensesTable } from "@/features/expenses/ExpensesTable";
 import { getExpenses } from "@/features/expenses/queries";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
@@ -32,7 +33,9 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
         currentSearch={search ?? ""}
         currentPageSize={pageSize}
       />
-      <ExpensesTable expenses={expenses} search={search} />
+      <Card className="p-4 shadow-sm">
+        <ExpensesTable expenses={expenses} search={search} />
+      </Card>
       <TablePagination
         page={page}
         totalPages={getTotalPages(totalCount, pageSize)}
