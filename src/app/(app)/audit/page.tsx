@@ -1,6 +1,7 @@
 import { BackButton } from "@/components/back-button";
 import { ListFilters } from "@/components/list-filters";
 import { ListNavigationProvider } from "@/components/list-navigation-provider";
+import { ListTableSkeleton } from "@/components/list-table-skeleton";
 import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { AuditLogTable } from "@/features/audit/AuditLogTable";
@@ -35,9 +36,12 @@ export default async function AuditPage({ searchParams }: AuditPageProps) {
           currentSearch={search ?? ""}
           currentPageSize={pageSize}
         />
-        <Card className="p-4 shadow-sm">
-          <AuditLogTable logs={logs} search={search} />
-        </Card>
+        <div className="relative">
+          <Card className="p-4 shadow-sm">
+            <AuditLogTable logs={logs} search={search} />
+          </Card>
+          <ListTableSkeleton />
+        </div>
         <TablePagination
           page={page}
           totalPages={getTotalPages(totalCount, pageSize)}

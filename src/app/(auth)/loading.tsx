@@ -1,5 +1,5 @@
-import { PageLoading } from "@/components/page-loading";
+import { AuthLoading } from "@/components/auth-loading";
 
 export default function Loading() {
-  return <PageLoading />;
+  return <AuthLoading />;
 }

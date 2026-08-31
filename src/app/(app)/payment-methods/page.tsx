@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BackButton } from "@/components/back-button";
 import { ListFilters } from "@/components/list-filters";
 import { ListNavigationProvider } from "@/components/list-navigation-provider";
+import { ListTableSkeleton } from "@/components/list-table-skeleton";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -44,13 +45,16 @@ export default async function PaymentMethodsPage({ searchParams }: PaymentMethod
           currentSearch={search ?? ""}
           currentPageSize={pageSize}
         />
-        <Card className="p-4 shadow-sm">
-          <PaymentMethodsTable
-            paymentMethods={paymentMethods}
-            canManageSensitive={canManageSensitive}
-            search={search}
-          />
-        </Card>
+        <div className="relative">
+          <Card className="p-4 shadow-sm">
+            <PaymentMethodsTable
+              paymentMethods={paymentMethods}
+              canManageSensitive={canManageSensitive}
+              search={search}
+            />
+          </Card>
+          <ListTableSkeleton />
+        </div>
         <TablePagination
           page={page}
           totalPages={getTotalPages(totalCount, pageSize)}
