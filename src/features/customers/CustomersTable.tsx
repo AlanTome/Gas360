@@ -24,6 +24,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+import { formatPhone } from "@/utils/format-phone";
+
 import { setCustomerActive, updateCustomer } from "./actions";
 import { CustomerForm } from "./CustomerForm";
 import type { getCustomers } from "./queries";
@@ -70,7 +72,7 @@ export function CustomersTable({ customers, search, canManageSensitive }: Custom
           {customers.map((customer) => (
             <TableRow key={customer.id}>
               <TableCell className="font-medium">{customer.name}</TableCell>
-              <TableCell>{customer.phone ?? "—"}</TableCell>
+              <TableCell>{customer.phone ? formatPhone(customer.phone) : "—"}</TableCell>
               <TableCell>{customer.address ?? "—"}</TableCell>
               <TableCell>
                 <Badge variant={customer.active ? "default" : "secondary"}>

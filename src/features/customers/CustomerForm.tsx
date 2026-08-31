@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFormErrorToast } from "@/hooks/use-form-error-toast";
+import { formatCpf } from "@/utils/format-cpf";
+import { formatPhone } from "@/utils/format-phone";
 
 import type { CustomerFormState } from "./actions";
 
@@ -28,6 +30,8 @@ const initialState: CustomerFormState = {};
 export function CustomerForm({ action, customer, submitLabel, onSuccess }: CustomerFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
   useFormErrorToast(state.errors);
+  const [phone, setPhone] = useState(() => formatPhone(customer?.phone ?? ""));
+  const [cpf, setCpf] = useState(() => formatCpf(customer?.cpf ?? ""));
 
   useEffect(() => {
     if (state.success) {
@@ -49,7 +53,8 @@ export function CustomerForm({ action, customer, submitLabel, onSuccess }: Custo
         <Input
           id="phone"
           name="phone"
-          defaultValue={customer?.phone ?? ""}
+          value={phone}
+          onChange={(event) => setPhone(formatPhone(event.target.value))}
           placeholder="(00) 00000-0000"
         />
         {state.errors?.phone && <p className="text-sm text-destructive">{state.errors.phone[0]}</p>}
@@ -70,7 +75,13 @@ export function CustomerForm({ action, customer, submitLabel, onSuccess }: Custo
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="cpf">CPF (opcional)</Label>
-        <Input id="cpf" name="cpf" defaultValue={customer?.cpf ?? ""} placeholder="000.000.000-00" />
+        <Input
+          id="cpf"
+          name="cpf"
+          value={cpf}
+          onChange={(event) => setCpf(formatCpf(event.target.value))}
+          placeholder="000.000.000-00"
+        />
         {state.errors?.cpf && <p className="text-sm text-destructive">{state.errors.cpf[0]}</p>}
       </div>
 
