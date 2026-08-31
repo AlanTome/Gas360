@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/ui/button";
 import { MonthlyTrendChart } from "@/features/finance/MonthlyTrendChart";
 import { MonthlyTrendTable } from "@/features/finance/MonthlyTrendTable";
@@ -40,7 +41,10 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
   return (
     <div className="flex flex-col gap-6 p-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Resumo financeiro</h1>
+        <div className="flex items-center gap-2">
+          <BackButton href="/" />
+          <h1 className="text-2xl font-semibold">Resumo financeiro</h1>
+        </div>
         <div className="flex items-center gap-2">
           <Button
             variant="outline"

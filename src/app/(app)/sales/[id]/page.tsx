@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { BackButton } from "@/components/back-button";
 import { ConfirmActionButton } from "@/components/confirm-action-button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -34,7 +35,10 @@ export default async function SaleDetailsPage({ params }: SaleDetailsPageProps) 
     <div className="flex flex-col gap-6 p-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Venda #{sale.id}</h1>
+          <div className="flex items-center gap-2">
+            <BackButton href="/sales" />
+            <h1 className="text-2xl font-semibold">Venda #{sale.id}</h1>
+          </div>
           <p className="text-muted-foreground">
             {new Date(sale.soldAt).toLocaleDateString("pt-BR", { timeZone: "UTC" })} — {payment?.paymentMethodName}
           </p>

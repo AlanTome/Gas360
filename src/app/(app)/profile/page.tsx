@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 
+import { BackButton } from "@/components/back-button";
 import { Card } from "@/components/ui/card";
 import { ProfileForm } from "@/features/profile/ProfileForm";
 import { db } from "@/db/client";
@@ -25,7 +26,10 @@ export default async function ProfilePage() {
   return (
     <div className="flex flex-col gap-6 p-8">
       <div>
-        <h1 className="text-2xl font-semibold">Meu perfil</h1>
+        <div className="flex items-center gap-2">
+          <BackButton href="/" />
+          <h1 className="text-2xl font-semibold">Meu perfil</h1>
+        </div>
         <p className="text-sm text-muted-foreground">
           {user.email} · {user.roleName}
         </p>

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { BackButton } from "@/components/back-button";
 import { updateUser } from "@/features/users/actions";
 import { UserForm } from "@/features/users/UserForm";
 import { getUserById } from "@/features/users/queries";
@@ -27,7 +28,10 @@ export default async function EditUserPage({ params }: EditUserPageProps) {
 
   return (
     <div className="flex flex-col gap-6 p-8">
-      <h1 className="text-2xl font-semibold">Editar usuário</h1>
+      <div className="flex items-center gap-2">
+        <BackButton href="/users" />
+        <h1 className="text-2xl font-semibold">Editar usuário</h1>
+      </div>
       <UserForm
         action={updateUser.bind(null, userId)}
         roles={roles}

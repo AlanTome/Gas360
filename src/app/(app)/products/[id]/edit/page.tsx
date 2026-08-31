@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { BackButton } from "@/components/back-button";
 import { updateProduct } from "@/features/products/actions";
 import { ProductForm } from "@/features/products/ProductForm";
 import { getProductById } from "@/features/products/queries";
@@ -19,7 +20,10 @@ export default async function EditProductPage({ params }: EditProductPageProps) 
 
   return (
     <div className="flex flex-col gap-6 p-8">
-      <h1 className="text-2xl font-semibold">Editar produto</h1>
+      <div className="flex items-center gap-2">
+        <BackButton href="/products" />
+        <h1 className="text-2xl font-semibold">Editar produto</h1>
+      </div>
       <ProductForm
         action={updateProduct.bind(null, productId)}
         product={product}

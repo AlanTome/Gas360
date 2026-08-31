@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { BackButton } from "@/components/back-button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getPurchaseById, getPurchaseItems } from "@/features/purchases/queries";
 import { formatCurrency } from "@/utils/format-currency";
@@ -22,7 +23,10 @@ export default async function PurchaseDetailsPage({ params }: PurchaseDetailsPag
   return (
     <div className="flex flex-col gap-6 p-8">
       <div>
-        <h1 className="text-2xl font-semibold">Compra #{purchase.id}</h1>
+        <div className="flex items-center gap-2">
+          <BackButton href="/purchases" />
+          <h1 className="text-2xl font-semibold">Compra #{purchase.id}</h1>
+        </div>
         <p className="text-muted-foreground">
           {purchase.supplierName} —{" "}
           {new Date(purchase.purchasedAt).toLocaleDateString("pt-BR", { timeZone: "UTC" })}

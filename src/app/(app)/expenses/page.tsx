@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BackButton } from "@/components/back-button";
 import { ListFilters } from "@/components/list-filters";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,10 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
   return (
     <div className="flex flex-col gap-6 p-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Despesas</h1>
+        <div className="flex items-center gap-2">
+          <BackButton href="/" />
+          <h1 className="text-2xl font-semibold">Despesas</h1>
+        </div>
         <Button nativeButton={false} render={<Link href="/expenses/new">Nova despesa</Link>} />
       </div>
       <ListFilters

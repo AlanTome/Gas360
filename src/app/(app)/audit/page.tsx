@@ -1,3 +1,4 @@
+import { BackButton } from "@/components/back-button";
 import { ListFilters } from "@/components/list-filters";
 import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
@@ -22,7 +23,8 @@ export default async function AuditPage({ searchParams }: AuditPageProps) {
 
   return (
     <div className="flex flex-col gap-6 p-8">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center gap-2">
+        <BackButton href="/" />
         <h1 className="text-2xl font-semibold">Auditoria</h1>
       </div>
       <ListFilters

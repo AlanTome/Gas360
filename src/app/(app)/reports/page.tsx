@@ -1,3 +1,4 @@
+import { BackButton } from "@/components/back-button";
 import { PrintButton } from "@/components/print-button";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -49,7 +50,10 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
   return (
     <div className="flex flex-col gap-8 p-8">
       <div className="flex items-center justify-between print:hidden">
-        <h1 className="text-2xl font-semibold">Relatórios</h1>
+        <div className="flex items-center gap-2">
+          <BackButton href="/" />
+          <h1 className="text-2xl font-semibold">Relatórios</h1>
+        </div>
         <PrintButton />
       </div>
 

@@ -1,3 +1,4 @@
+import { BackButton } from "@/components/back-button";
 import { RolesManager } from "@/features/permissions/RolesManager";
 import { getAllPermissions, getRolesWithPermissions } from "@/features/permissions/queries";
 import { requirePermission } from "@/lib/require-permission";
@@ -11,7 +12,10 @@ export default async function PermissionsPage() {
   return (
     <div className="flex flex-col gap-6 p-8">
       <div>
-        <h1 className="text-2xl font-semibold">Permissões</h1>
+        <div className="flex items-center gap-2">
+          <BackButton href="/" />
+          <h1 className="text-2xl font-semibold">Permissões</h1>
+        </div>
         <p className="text-sm text-muted-foreground">
           Defina o que cada papel pode fazer no sistema. O papel Administrador sempre tem todas as
           permissões.
