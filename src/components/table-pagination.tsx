@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import type { MouseEvent } from "react";
 
 import { useListNavigation } from "@/components/list-navigation-provider";
@@ -9,8 +10,6 @@ import {
   PaginationEllipsis,
   PaginationItem,
   PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
 } from "@/components/ui/pagination";
 
 type TablePaginationProps = {
@@ -67,14 +66,17 @@ export function TablePagination({ page, totalPages, basePath, extraParams }: Tab
   const pageNumbers = getPageNumbers(page, totalPages);
 
   return (
-    <Pagination>
+    <Pagination className="justify-end">
       <PaginationContent>
         <PaginationItem>
-          <PaginationPrevious
+          <PaginationLink
             href={hrefFor(Math.max(1, page - 1))}
             onClick={(event) => handleClick(event, hrefFor(Math.max(1, page - 1)))}
+            aria-label="Ir para a página anterior"
             className={page === 1 ? "pointer-events-none opacity-50" : undefined}
-          />
+          >
+            <ChevronLeftIcon />
+          </PaginationLink>
         </PaginationItem>
         {pageNumbers.map((item, index) =>
           item === "ellipsis" ? (
@@ -94,11 +96,14 @@ export function TablePagination({ page, totalPages, basePath, extraParams }: Tab
           ),
         )}
         <PaginationItem>
-          <PaginationNext
+          <PaginationLink
             href={hrefFor(Math.min(totalPages, page + 1))}
             onClick={(event) => handleClick(event, hrefFor(Math.min(totalPages, page + 1)))}
+            aria-label="Ir para a próxima página"
             className={page === totalPages ? "pointer-events-none opacity-50" : undefined}
-          />
+          >
+            <ChevronRightIcon />
+          </PaginationLink>
         </PaginationItem>
       </PaginationContent>
     </Pagination>
