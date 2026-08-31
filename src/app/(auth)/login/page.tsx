@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { LayoutDashboard, Package, ShieldCheck, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { LoginForm } from "@/features/auth/LoginForm";
 import { getSessionUserId } from "@/lib/session";
 
@@ -86,7 +87,9 @@ export default async function LoginPage() {
         </div>
       </div>
 
-      <div className="flex w-full flex-col items-center justify-center bg-background p-8 lg:w-1/2">
+      <div className="relative flex w-full flex-col items-center justify-center bg-background p-8 lg:w-1/2">
+        <ThemeToggle className="absolute top-6 right-6" />
+
         <div className="mb-10 rounded-2xl bg-[#0b2135] px-6 py-4 lg:hidden">
           <BrandLogo size="sm" />
         </div>
