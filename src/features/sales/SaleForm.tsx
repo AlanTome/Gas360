@@ -5,6 +5,16 @@ import { useActionState, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import {
+  Combobox,
+  ComboboxEmpty,
+  ComboboxIcon,
+  ComboboxInput,
+  ComboboxInputGroup,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxPopup,
+} from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -17,6 +27,7 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 import { formatCurrency } from "@/utils/format-currency";
+import { formatPhone } from "@/utils/format-phone";
 import { todayDateInputValue } from "@/utils/today-date-input-value";
 
 import { createSale, type SaleFormState } from "./actions";
@@ -36,6 +47,7 @@ type SaleFormPaymentMethod = {
 type SaleFormCustomer = {
   id: number;
   name: string;
+  phone: string | null;
 };
 
 type SaleFormProps = {
@@ -45,6 +57,12 @@ type SaleFormProps = {
 };
 
 type SaleFormItemWithName = SaleFormItem & { productName: string };
+
+type CustomerComboboxItem = {
+  value: string;
+  label: string;
+  phone: string | null;
+};
 
 const initialState: SaleFormState = {};
 
@@ -119,21 +137,41 @@ export function SaleForm({ products, paymentMethods, customers }: SaleFormProps)
             + Novo cliente
           </Link>
         </div>
-        <Select
+        <Combobox<CustomerComboboxItem>
           name="customerId"
-          items={customers.map((customer) => ({ value: String(customer.id), label: customer.name }))}
+          items={customers.map((customer) => ({
+            value: String(customer.id),
+            label: customer.name,
+            phone: customer.phone,
+          }))}
+          filter={(item, query) => {
+            const q = query.trim().toLowerCase();
+            if (!q) return true;
+            const digits = q.replace(/\D/g, "");
+            return (
+              item.label.toLowerCase().includes(q) ||
+              (digits.length > 0 && !!item.phone && item.phone.replace(/\D/g, "").includes(digits))
+            );
+          }}
         >
-          <SelectTrigger id="customerId" className="w-full">
-            <SelectValue placeholder="Sem cliente / balcão" />
-          </SelectTrigger>
-          <SelectContent>
-            {customers.map((customer) => (
-              <SelectItem key={customer.id} value={String(customer.id)}>
-                {customer.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          <ComboboxInputGroup>
+            <ComboboxInput id="customerId" placeholder="Buscar por nome ou telefone..." />
+            <ComboboxIcon />
+          </ComboboxInputGroup>
+          <ComboboxPopup>
+            <ComboboxEmpty>Nenhum cliente encontrado.</ComboboxEmpty>
+            <ComboboxList>
+              {(item) => (
+                <ComboboxItem key={item.value} value={item}>
+                  {item.label}
+                  {item.phone && (
+                    <span className="text-xs text-muted-foreground">{formatPhone(item.phone)}</span>
+                  )}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxPopup>
+        </Combobox>
         {state.errors?.customerId && (
           <p className="text-sm text-destructive">{state.errors.customerId[0]}</p>
         )}
