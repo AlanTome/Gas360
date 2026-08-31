@@ -1,15 +1,32 @@
 "use client"
 
-import { useTheme } from "next-themes"
+import { useEffect, useState } from "react"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
+  const [isDark, setIsDark] = useState(false)
+
+  useEffect(() => {
+    const root = document.documentElement
+    // Lê o tema real do DOM: o app alterna a classe "dark" manualmente
+    // (ver ThemeToggle), não via next-themes, então não há contexto de tema
+    // para ler aqui — só observar a classe diretamente.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsDark(root.classList.contains("dark"))
+
+    const observer = new MutationObserver(() => {
+      setIsDark(root.classList.contains("dark"))
+    })
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] })
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={isDark ? "dark" : "light"}
+      richColors
+      duration={5000}
       className="toaster group"
       icons={{
         success: (
@@ -38,7 +55,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          toast: "cn-toast shadow-lg",
         },
       }}
       {...props}
