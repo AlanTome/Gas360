@@ -112,7 +112,10 @@ export function SaleForm({ products, paymentMethods, customers }: SaleFormProps)
             + Novo cliente
           </Link>
         </div>
-        <Select name="customerId">
+        <Select
+          name="customerId"
+          items={customers.map((customer) => ({ value: String(customer.id), label: customer.name }))}
+        >
           <SelectTrigger id="customerId" className="w-full">
             <SelectValue placeholder="Sem cliente / balcão" />
           </SelectTrigger>
@@ -135,7 +138,11 @@ export function SaleForm({ products, paymentMethods, customers }: SaleFormProps)
         <div className="flex flex-wrap items-end gap-2">
           <div className="flex flex-1 min-w-40 flex-col gap-2">
             <Label>Produto</Label>
-            <Select value={productId} onValueChange={handleSelectProduct}>
+            <Select
+              items={products.map((product) => ({ value: String(product.id), label: product.name }))}
+              value={productId}
+              onValueChange={handleSelectProduct}
+            >
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Selecione" />
               </SelectTrigger>
@@ -218,7 +225,10 @@ export function SaleForm({ products, paymentMethods, customers }: SaleFormProps)
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="paymentMethodId">Forma de pagamento</Label>
-        <Select name="paymentMethodId">
+        <Select
+          name="paymentMethodId"
+          items={paymentMethods.map((method) => ({ value: String(method.id), label: method.name }))}
+        >
           <SelectTrigger id="paymentMethodId" className="w-full">
             <SelectValue placeholder="Selecione" />
           </SelectTrigger>

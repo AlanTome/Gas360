@@ -33,7 +33,10 @@ export function InventoryMovementForm({ products }: InventoryMovementFormProps) 
     <form action={formAction} className="flex max-w-md flex-col gap-4">
       <div className="flex flex-col gap-2">
         <Label htmlFor="productId">Produto</Label>
-        <Select name="productId">
+        <Select
+          name="productId"
+          items={products.map((product) => ({ value: String(product.id), label: product.name }))}
+        >
           <SelectTrigger id="productId" className="w-full">
             <SelectValue placeholder="Selecione um produto" />
           </SelectTrigger>
@@ -52,7 +55,14 @@ export function InventoryMovementForm({ products }: InventoryMovementFormProps) 
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="direction">Direção</Label>
-        <Select name="direction" defaultValue="in">
+        <Select
+          name="direction"
+          defaultValue="in"
+          items={[
+            { value: "in", label: "Entrada" },
+            { value: "out", label: "Saída" },
+          ]}
+        >
           <SelectTrigger id="direction" className="w-full">
             <SelectValue />
           </SelectTrigger>

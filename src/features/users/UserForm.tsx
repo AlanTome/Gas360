@@ -62,7 +62,11 @@ export function UserForm({ action, roles, user, submitLabel }: UserFormProps) {
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="roleId">Papel</Label>
-        <Select name="roleId" defaultValue={user ? String(user.roleId) : undefined}>
+        <Select
+          name="roleId"
+          defaultValue={user ? String(user.roleId) : undefined}
+          items={roles.map((role) => ({ value: String(role.id), label: role.name }))}
+        >
           <SelectTrigger id="roleId" className="w-full">
             <SelectValue placeholder="Selecione um papel" />
           </SelectTrigger>

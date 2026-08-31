@@ -68,6 +68,7 @@ export function ListFilters({
         </Button>
       </form>
       <Select
+        items={PAGE_SIZE_OPTIONS.map((size) => ({ value: String(size), label: `${size} por página` }))}
         value={String(currentPageSize)}
         onValueChange={(value) => value && navigate(buildUrl({ pageSize: value }))}
         disabled={isPending}

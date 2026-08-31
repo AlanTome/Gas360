@@ -102,7 +102,11 @@ export function PurchaseForm({ products }: PurchaseFormProps) {
         <div className="flex flex-wrap items-end gap-2">
           <div className="flex flex-1 min-w-40 flex-col gap-2">
             <Label>Produto</Label>
-            <Select value={productId} onValueChange={(value) => setProductId(value ?? "")}>
+            <Select
+              items={products.map((product) => ({ value: String(product.id), label: product.name }))}
+              value={productId}
+              onValueChange={(value) => setProductId(value ?? "")}
+            >
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Selecione" />
               </SelectTrigger>
