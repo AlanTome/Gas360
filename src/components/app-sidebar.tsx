@@ -14,6 +14,7 @@ import {
   LogOut,
   Package,
   Receipt,
+  Settings,
   ShoppingCart,
   Truck,
   User,
@@ -157,6 +158,10 @@ export function AppSidebar({ userId, userName, roleName, hasAvatar, permissionKe
             <DropdownMenuItem render={<Link href="/profile" />}>
               <User />
               Editar perfil
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/settings" />}>
+              <Settings />
+              Configurações
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onClick={() => logout()}>
