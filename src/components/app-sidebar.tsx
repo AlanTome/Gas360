@@ -21,9 +21,7 @@ import {
 import {
   Sidebar,
   SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
+  SidebarFooter,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -36,67 +34,30 @@ type NavItem = {
   icon: LucideIcon;
 };
 
-const overviewItems: NavItem[] = [
+const navItems: NavItem[] = [
   { href: "/", label: "Início", icon: Home },
-  { href: "/finance", label: "Financeiro", icon: LineChart },
-  { href: "/reports", label: "Relatórios", icon: FileText },
-];
-
-const operationsItems: NavItem[] = [
   { href: "/sales", label: "Vendas", icon: ShoppingCart },
-  { href: "/purchases", label: "Compras", icon: Truck },
-];
-
-const registryItems: NavItem[] = [
   { href: "/customers", label: "Clientes", icon: Users },
   { href: "/products", label: "Produtos", icon: Package },
   { href: "/inventory", label: "Estoque", icon: Boxes },
-  { href: "/payment-methods", label: "Formas de pagamento", icon: CreditCard },
+  { href: "/purchases", label: "Compras", icon: Truck },
+  { href: "/finance", label: "Financeiro", icon: LineChart },
   { href: "/expenses", label: "Despesas", icon: Receipt },
+  { href: "/payment-methods", label: "Formas de pagamento", icon: CreditCard },
+  { href: "/reports", label: "Relatórios", icon: FileText },
+  { href: "/audit", label: "Auditoria", icon: History },
 ];
-
-const systemItems: NavItem[] = [{ href: "/audit", label: "Auditoria", icon: History }];
 
 function isActivePath(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavGroup({
-  label,
-  items,
-  pathname,
-}: {
-  label: string;
-  items: NavItem[];
-  pathname: string;
-}) {
-  return (
-    <SidebarGroup>
-      <SidebarGroupLabel>{label}</SidebarGroupLabel>
-      <SidebarGroupContent>
-        <SidebarMenu>
-          {items.map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton
-                isActive={isActivePath(pathname, item.href)}
-                tooltip={item.label}
-                render={
-                  <Link href={item.href}>
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </Link>
-                }
-              />
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
-  );
-}
+type AppSidebarProps = {
+  userName: string;
+};
 
-export function AppSidebar() {
+export function AppSidebar({ userName }: AppSidebarProps) {
   const pathname = usePathname();
 
   return (
@@ -117,8 +78,12 @@ export function AppSidebar() {
                     priority
                   />
                   <div className="flex flex-col gap-0.5 leading-none group-data-[collapsible=icon]:hidden">
-                    <span className="font-semibold">Paulinho do Gás</span>
-                    <span className="text-xs text-muted-foreground">Entrega rápida e segura</span>
+                    <span className="font-semibold text-sidebar-foreground">
+                      Paulinho do Gás
+                    </span>
+                    <span className="text-xs text-sidebar-foreground/60">
+                      Entrega rápida e segura
+                    </span>
                   </div>
                 </Link>
               }
@@ -126,12 +91,41 @@ export function AppSidebar() {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent>
-        <NavGroup label="Visão geral" items={overviewItems} pathname={pathname} />
-        <NavGroup label="Operações" items={operationsItems} pathname={pathname} />
-        <NavGroup label="Cadastros" items={registryItems} pathname={pathname} />
-        <NavGroup label="Sistema" items={systemItems} pathname={pathname} />
+      <SidebarContent className="gap-0 px-2">
+        <SidebarMenu>
+          {navItems.map((item) => (
+            <SidebarMenuItem key={item.href}>
+              <SidebarMenuButton
+                isActive={isActivePath(pathname, item.href)}
+                tooltip={item.label}
+                render={
+                  <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </Link>
+                }
+              />
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
       </SidebarContent>
+      <SidebarFooter>
+        <div className="flex items-center gap-2 rounded-lg p-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0">
+          <div className="relative size-9 shrink-0 overflow-hidden rounded-full bg-sidebar-accent">
+            <Image
+              src="/mascot-entregador.png"
+              alt=""
+              width={80}
+              height={102}
+              className="absolute -top-[16px] -left-[23px] h-auto w-[82px] max-w-none object-cover"
+            />
+          </div>
+          <div className="flex flex-col gap-0 leading-none group-data-[collapsible=icon]:hidden">
+            <span className="text-sm font-medium text-sidebar-foreground">{userName}</span>
+            <span className="text-xs text-sidebar-foreground/60">Administrador</span>
+          </div>
+        </div>
+      </SidebarFooter>
     </Sidebar>
   );
 }
