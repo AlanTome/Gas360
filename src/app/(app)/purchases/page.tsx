@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { BackButton } from "@/components/back-button";
 import { ListFilters } from "@/components/list-filters";
+import { ListNavigationProvider } from "@/components/list-navigation-provider";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -31,21 +32,23 @@ export default async function PurchasesPage({ searchParams }: PurchasesPageProps
         </div>
         <Button nativeButton={false} render={<Link href="/purchases/new">Nova compra</Link>} />
       </div>
-      <ListFilters
-        basePath="/purchases"
-        searchPlaceholder="Buscar por fornecedor..."
-        currentSearch={search ?? ""}
-        currentPageSize={pageSize}
-      />
-      <Card className="p-4 shadow-sm">
-        <PurchasesTable purchases={purchases} search={search} />
-      </Card>
-      <TablePagination
-        page={page}
-        totalPages={getTotalPages(totalCount, pageSize)}
-        basePath="/purchases"
-        extraParams={{ q: search, pageSize: String(pageSize) }}
-      />
+      <ListNavigationProvider>
+        <ListFilters
+          basePath="/purchases"
+          searchPlaceholder="Buscar por fornecedor..."
+          currentSearch={search ?? ""}
+          currentPageSize={pageSize}
+        />
+        <Card className="p-4 shadow-sm">
+          <PurchasesTable purchases={purchases} search={search} />
+        </Card>
+        <TablePagination
+          page={page}
+          totalPages={getTotalPages(totalCount, pageSize)}
+          basePath="/purchases"
+          extraParams={{ q: search, pageSize: String(pageSize) }}
+        />
+      </ListNavigationProvider>
     </div>
   );
 }

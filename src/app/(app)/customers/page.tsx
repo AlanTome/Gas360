@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { BackButton } from "@/components/back-button";
 import { ListFilters } from "@/components/list-filters";
+import { ListNavigationProvider } from "@/components/list-navigation-provider";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -36,21 +37,23 @@ export default async function CustomersPage({ searchParams }: CustomersPageProps
         </div>
         <Button nativeButton={false} render={<Link href="/customers/new">Novo cliente</Link>} />
       </div>
-      <ListFilters
-        basePath="/customers"
-        searchPlaceholder="Buscar por nome..."
-        currentSearch={search ?? ""}
-        currentPageSize={pageSize}
-      />
-      <Card className="p-4 shadow-sm">
-        <CustomersTable customers={customers} search={search} canManageSensitive={canManageSensitive} />
-      </Card>
-      <TablePagination
-        page={page}
-        totalPages={getTotalPages(totalCount, pageSize)}
-        basePath="/customers"
-        extraParams={{ q: search, pageSize: String(pageSize) }}
-      />
+      <ListNavigationProvider>
+        <ListFilters
+          basePath="/customers"
+          searchPlaceholder="Buscar por nome..."
+          currentSearch={search ?? ""}
+          currentPageSize={pageSize}
+        />
+        <Card className="p-4 shadow-sm">
+          <CustomersTable customers={customers} search={search} canManageSensitive={canManageSensitive} />
+        </Card>
+        <TablePagination
+          page={page}
+          totalPages={getTotalPages(totalCount, pageSize)}
+          basePath="/customers"
+          extraParams={{ q: search, pageSize: String(pageSize) }}
+        />
+      </ListNavigationProvider>
     </div>
   );
 }

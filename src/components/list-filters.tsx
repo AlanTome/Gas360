@@ -1,8 +1,10 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import type { FormEvent } from "react";
 
+import { useListNavigation } from "@/components/list-navigation-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -27,10 +29,10 @@ export function ListFilters({
   currentSearch,
   currentPageSize,
 }: ListFiltersProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
+  const { navigate, isPending } = useListNavigation();
 
-  function navigate(updates: Record<string, string | undefined>) {
+  function buildUrl(updates: Record<string, string | undefined>) {
     const params = new URLSearchParams(searchParams);
     for (const [key, value] of Object.entries(updates)) {
       if (!value) {
@@ -41,13 +43,13 @@ export function ListFilters({
     }
     params.delete("page");
     const query = params.toString();
-    router.push(query ? `${basePath}?${query}` : basePath);
+    return query ? `${basePath}?${query}` : basePath;
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    navigate({ q: String(formData.get("q") ?? "").trim() || undefined });
+    navigate(buildUrl({ q: String(formData.get("q") ?? "").trim() || undefined }));
   }
 
   return (
@@ -59,14 +61,16 @@ export function ListFilters({
           defaultValue={currentSearch}
           placeholder={searchPlaceholder}
           className="w-64"
+          disabled={isPending}
         />
-        <Button type="submit" variant="outline">
-          Buscar
+        <Button type="submit" variant="outline" disabled={isPending}>
+          {isPending ? <Loader2 className="size-4 animate-spin" /> : "Buscar"}
         </Button>
       </form>
       <Select
         value={String(currentPageSize)}
-        onValueChange={(value) => value && navigate({ pageSize: value })}
+        onValueChange={(value) => value && navigate(buildUrl({ pageSize: value }))}
+        disabled={isPending}
       >
         <SelectTrigger className="w-40">
           <SelectValue />

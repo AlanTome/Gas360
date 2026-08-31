@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { BackButton } from "@/components/back-button";
 import { ListFilters } from "@/components/list-filters";
+import { ListNavigationProvider } from "@/components/list-navigation-provider";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -36,21 +37,23 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
         </div>
         <Button nativeButton={false} render={<Link href="/expenses/new">Nova despesa</Link>} />
       </div>
-      <ListFilters
-        basePath="/expenses"
-        searchPlaceholder="Buscar por descrição..."
-        currentSearch={search ?? ""}
-        currentPageSize={pageSize}
-      />
-      <Card className="p-4 shadow-sm">
-        <ExpensesTable expenses={expenses} search={search} canManageSensitive={canManageSensitive} />
-      </Card>
-      <TablePagination
-        page={page}
-        totalPages={getTotalPages(totalCount, pageSize)}
-        basePath="/expenses"
-        extraParams={{ q: search, pageSize: String(pageSize) }}
-      />
+      <ListNavigationProvider>
+        <ListFilters
+          basePath="/expenses"
+          searchPlaceholder="Buscar por descrição..."
+          currentSearch={search ?? ""}
+          currentPageSize={pageSize}
+        />
+        <Card className="p-4 shadow-sm">
+          <ExpensesTable expenses={expenses} search={search} canManageSensitive={canManageSensitive} />
+        </Card>
+        <TablePagination
+          page={page}
+          totalPages={getTotalPages(totalCount, pageSize)}
+          basePath="/expenses"
+          extraParams={{ q: search, pageSize: String(pageSize) }}
+        />
+      </ListNavigationProvider>
     </div>
   );
 }

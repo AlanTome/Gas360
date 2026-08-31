@@ -14,13 +14,18 @@ import {
 import type { getUsers } from "./queries";
 
 type UsersTableProps = {
-  users: Awaited<ReturnType<typeof getUsers>>;
+  users: Awaited<ReturnType<typeof getUsers>>["items"];
   currentUserId: number;
+  search?: string;
 };
 
-export function UsersTable({ users, currentUserId }: UsersTableProps) {
+export function UsersTable({ users, currentUserId, search }: UsersTableProps) {
   if (users.length === 0) {
-    return <p className="text-muted-foreground">Nenhum usuário cadastrado ainda.</p>;
+    return (
+      <p className="text-muted-foreground">
+        {search ? `Nenhum usuário encontrado para "${search}".` : "Nenhum usuário cadastrado ainda."}
+      </p>
+    );
   }
 
   return (

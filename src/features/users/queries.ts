@@ -1,10 +1,19 @@
-import { eq } from "drizzle-orm";
+import { eq, ilike, or, sql } from "drizzle-orm";
 
 import { db } from "@/db/client";
 import { roles, users } from "@/db/schema";
 
-export async function getUsers() {
-  return db
+export async function getUsers(page: number, pageSize: number, search?: string) {
+  const filter = search
+    ? or(ilike(users.name, `%${search}%`), ilike(users.email, `%${search}%`))
+    : undefined;
+
+  const [{ count: totalCount }] = await db
+    .select({ count: sql<number>`count(*)`.mapWith(Number) })
+    .from(users)
+    .where(filter);
+
+  const items = await db
     .select({
       id: users.id,
       name: users.name,
@@ -14,7 +23,12 @@ export async function getUsers() {
     })
     .from(users)
     .innerJoin(roles, eq(roles.id, users.roleId))
-    .orderBy(users.name);
+    .where(filter)
+    .orderBy(users.name)
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+
+  return { items, totalCount };
 }
 
 export async function getUserById(id: number) {

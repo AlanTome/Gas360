@@ -1,18 +1,33 @@
 import Link from "next/link";
 
 import { BackButton } from "@/components/back-button";
+import { ListFilters } from "@/components/list-filters";
+import { ListNavigationProvider } from "@/components/list-navigation-provider";
+import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { UsersTable } from "@/features/users/UsersTable";
 import { getUsers } from "@/features/users/queries";
 import { getCurrentUserId } from "@/lib/current-user";
 import { requirePermission } from "@/lib/require-permission";
+import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";
 
-export default async function UsersPage() {
+type UsersPageProps = {
+  searchParams: Promise<{ page?: string; pageSize?: string; q?: string }>;
+};
+
+export default async function UsersPage({ searchParams }: UsersPageProps) {
   await requirePermission("manage_users");
-  const [users, currentUserId] = await Promise.all([getUsers(), getCurrentUserId()]);
+  const { page: pageParam, pageSize: pageSizeParam, q } = await searchParams;
+  const page = parsePageParam(pageParam);
+  const pageSize = parsePageSizeParam(pageSizeParam);
+  const search = parseSearchParam(q);
+  const [{ items: users, totalCount }, currentUserId] = await Promise.all([
+    getUsers(page, pageSize, search),
+    getCurrentUserId(),
+  ]);
 
   return (
     <div className="flex flex-col gap-6 p-8">
@@ -23,9 +38,23 @@ export default async function UsersPage() {
         </div>
         <Button nativeButton={false} render={<Link href="/users/new">Novo usuário</Link>} />
       </div>
-      <Card className="p-4 shadow-sm">
-        <UsersTable users={users} currentUserId={currentUserId} />
-      </Card>
+      <ListNavigationProvider>
+        <ListFilters
+          basePath="/users"
+          searchPlaceholder="Buscar por nome ou e-mail..."
+          currentSearch={search ?? ""}
+          currentPageSize={pageSize}
+        />
+        <Card className="p-4 shadow-sm">
+          <UsersTable users={users} currentUserId={currentUserId} search={search} />
+        </Card>
+        <TablePagination
+          page={page}
+          totalPages={getTotalPages(totalCount, pageSize)}
+          basePath="/users"
+          extraParams={{ q: search, pageSize: String(pageSize) }}
+        />
+      </ListNavigationProvider>
     </div>
   );
 }

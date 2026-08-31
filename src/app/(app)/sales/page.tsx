@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { BackButton } from "@/components/back-button";
 import { ListFilters } from "@/components/list-filters";
+import { ListNavigationProvider } from "@/components/list-navigation-provider";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -31,21 +32,23 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
         </div>
         <Button nativeButton={false} render={<Link href="/sales/new">Nova venda</Link>} />
       </div>
-      <ListFilters
-        basePath="/sales"
-        searchPlaceholder="Buscar por cliente..."
-        currentSearch={search ?? ""}
-        currentPageSize={pageSize}
-      />
-      <Card className="p-4 shadow-sm">
-        <SalesTable sales={sales} search={search} />
-      </Card>
-      <TablePagination
-        page={page}
-        totalPages={getTotalPages(totalCount, pageSize)}
-        basePath="/sales"
-        extraParams={{ q: search, pageSize: String(pageSize) }}
-      />
+      <ListNavigationProvider>
+        <ListFilters
+          basePath="/sales"
+          searchPlaceholder="Buscar por cliente..."
+          currentSearch={search ?? ""}
+          currentPageSize={pageSize}
+        />
+        <Card className="p-4 shadow-sm">
+          <SalesTable sales={sales} search={search} />
+        </Card>
+        <TablePagination
+          page={page}
+          totalPages={getTotalPages(totalCount, pageSize)}
+          basePath="/sales"
+          extraParams={{ q: search, pageSize: String(pageSize) }}
+        />
+      </ListNavigationProvider>
     </div>
   );
 }

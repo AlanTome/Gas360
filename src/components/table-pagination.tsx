@@ -1,3 +1,8 @@
+"use client";
+
+import type { MouseEvent } from "react";
+
+import { useListNavigation } from "@/components/list-navigation-provider";
 import {
   Pagination,
   PaginationContent,
@@ -30,6 +35,8 @@ function getPageNumbers(current: number, total: number): Array<number | "ellipsi
 }
 
 export function TablePagination({ page, totalPages, basePath, extraParams }: TablePaginationProps) {
+  const { navigate } = useListNavigation();
+
   if (totalPages <= 1) return null;
 
   const hrefFor = (targetPage: number) => {
@@ -42,6 +49,21 @@ export function TablePagination({ page, totalPages, basePath, extraParams }: Tab
     return query ? `${basePath}?${query}` : basePath;
   };
 
+  function handleClick(event: MouseEvent<HTMLAnchorElement>, href: string) {
+    if (
+      event.defaultPrevented ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    navigate(href);
+  }
+
   const pageNumbers = getPageNumbers(page, totalPages);
 
   return (
@@ -50,6 +72,7 @@ export function TablePagination({ page, totalPages, basePath, extraParams }: Tab
         <PaginationItem>
           <PaginationPrevious
             href={hrefFor(Math.max(1, page - 1))}
+            onClick={(event) => handleClick(event, hrefFor(Math.max(1, page - 1)))}
             className={page === 1 ? "pointer-events-none opacity-50" : undefined}
           />
         </PaginationItem>
@@ -60,7 +83,11 @@ export function TablePagination({ page, totalPages, basePath, extraParams }: Tab
             </PaginationItem>
           ) : (
             <PaginationItem key={item}>
-              <PaginationLink href={hrefFor(item)} isActive={item === page}>
+              <PaginationLink
+                href={hrefFor(item)}
+                onClick={(event) => handleClick(event, hrefFor(item))}
+                isActive={item === page}
+              >
                 {item}
               </PaginationLink>
             </PaginationItem>
@@ -69,6 +96,7 @@ export function TablePagination({ page, totalPages, basePath, extraParams }: Tab
         <PaginationItem>
           <PaginationNext
             href={hrefFor(Math.min(totalPages, page + 1))}
+            onClick={(event) => handleClick(event, hrefFor(Math.min(totalPages, page + 1)))}
             className={page === totalPages ? "pointer-events-none opacity-50" : undefined}
           />
         </PaginationItem>

@@ -1,5 +1,6 @@
 import { BackButton } from "@/components/back-button";
 import { ListFilters } from "@/components/list-filters";
+import { ListNavigationProvider } from "@/components/list-navigation-provider";
 import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { AuditLogTable } from "@/features/audit/AuditLogTable";
@@ -27,21 +28,23 @@ export default async function AuditPage({ searchParams }: AuditPageProps) {
         <BackButton href="/" />
         <h1 className="text-2xl font-semibold">Auditoria</h1>
       </div>
-      <ListFilters
-        basePath="/audit"
-        searchPlaceholder="Buscar por descrição ou usuário..."
-        currentSearch={search ?? ""}
-        currentPageSize={pageSize}
-      />
-      <Card className="p-4 shadow-sm">
-        <AuditLogTable logs={logs} search={search} />
-      </Card>
-      <TablePagination
-        page={page}
-        totalPages={getTotalPages(totalCount, pageSize)}
-        basePath="/audit"
-        extraParams={{ q: search, pageSize: String(pageSize) }}
-      />
+      <ListNavigationProvider>
+        <ListFilters
+          basePath="/audit"
+          searchPlaceholder="Buscar por descrição ou usuário..."
+          currentSearch={search ?? ""}
+          currentPageSize={pageSize}
+        />
+        <Card className="p-4 shadow-sm">
+          <AuditLogTable logs={logs} search={search} />
+        </Card>
+        <TablePagination
+          page={page}
+          totalPages={getTotalPages(totalCount, pageSize)}
+          basePath="/audit"
+          extraParams={{ q: search, pageSize: String(pageSize) }}
+        />
+      </ListNavigationProvider>
     </div>
   );
 }
