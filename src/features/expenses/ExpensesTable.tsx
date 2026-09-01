@@ -25,9 +25,9 @@ import {
 } from "@/components/ui/table";
 import { formatCurrency } from "@/utils/format-currency";
 
-import { setExpenseActive, updateExpense } from "./actions";
+import { setExpenseActive, updateExpense } from "@/server/features/expenses/expense.actions";
 import { ExpenseForm } from "./ExpenseForm";
-import type { getExpenses } from "./queries";
+import type { getExpenses } from "@/server/features/expenses/expense.repository";
 
 type ExpensesTableExpense = Awaited<ReturnType<typeof getExpenses>>["items"][number];
 

@@ -18,8 +18,8 @@ import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 import { formatCurrency } from "@/utils/format-currency";
 import { todayDateInputValue } from "@/utils/today-date-input-value";
 
-import { createPurchase, type PurchaseFormState } from "./actions";
-import type { PurchaseFormItem } from "./schema";
+import { createPurchase, type PurchaseFormState } from "@/server/features/purchases/purchase.actions";
+import type { PurchaseFormItem } from "@/server/features/purchases/purchase.schema";
 
 type PurchaseFormProduct = {
   id: number;

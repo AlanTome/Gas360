@@ -14,7 +14,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-import { createPaymentMethod } from "./actions";
+import { createPaymentMethod } from "@/server/features/payments/payment-method.actions";
 import { PaymentMethodForm } from "./PaymentMethodForm";
 
 export function NewPaymentMethodButton() {

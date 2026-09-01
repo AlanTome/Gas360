@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/table";
 import { formatCurrency } from "@/utils/format-currency";
 
-import type { MonthlySummary } from "./queries";
+import type { MonthlySummary } from "@/server/features/finance/finance.repository";
 
 type MonthlyTrendTableProps = {
   months: MonthlySummary[];

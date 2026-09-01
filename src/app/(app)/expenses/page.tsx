@@ -6,8 +6,8 @@ import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { ExpensesTable } from "@/features/expenses/ExpensesTable";
 import { NewExpenseButton } from "@/features/expenses/NewExpenseButton";
-import { getExpenses } from "@/features/expenses/queries";
-import { getCurrentPermissionKeys } from "@/lib/require-permission";
+import { getExpenses } from "@/server/features/expenses/expense.repository";
+import { getCurrentPermissionKeys } from "@/server/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";

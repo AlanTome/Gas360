@@ -8,7 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import type { getInventoryMovements } from "./queries";
+import type { getInventoryMovements } from "@/server/features/inventory/inventory.repository";
 
 const movementTypeLabels: Record<string, string> = {
   purchase: "Compra",

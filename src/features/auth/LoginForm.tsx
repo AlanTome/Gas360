@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 
-import { login, type LoginFormState } from "./actions";
+import { login, type LoginFormState } from "@/server/features/auth/auth.actions";
 
 const initialState: LoginFormState = {};
 

@@ -24,9 +24,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import { setPaymentMethodActive, updatePaymentMethod } from "./actions";
+import { setPaymentMethodActive, updatePaymentMethod } from "@/server/features/payments/payment-method.actions";
 import { PaymentMethodForm } from "./PaymentMethodForm";
-import type { getPaymentMethods } from "./queries";
+import type { getPaymentMethods } from "@/server/features/payments/payment-method.repository";
 
 type PaymentMethodsTableMethod = Awaited<ReturnType<typeof getPaymentMethods>>["items"][number];
 

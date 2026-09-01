@@ -1,7 +1,7 @@
 import { BackButton } from "@/components/back-button";
 import { RolesManager } from "@/features/permissions/RolesManager";
-import { getAllPermissions, getRolesWithPermissions } from "@/features/permissions/queries";
-import { requirePermission } from "@/lib/require-permission";
+import { getAllPermissions, getRolesWithPermissions } from "@/server/features/permissions/permission.repository";
+import { requirePermission } from "@/server/lib/require-permission";
 
 export const dynamic = "force-dynamic";
 

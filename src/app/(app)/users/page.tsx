@@ -6,10 +6,10 @@ import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { NewUserButton } from "@/features/users/NewUserButton";
 import { UsersTable } from "@/features/users/UsersTable";
-import { getUsers } from "@/features/users/queries";
-import { getCurrentUserId } from "@/lib/current-user";
-import { getRoles } from "@/features/permissions/queries";
-import { requirePermission } from "@/lib/require-permission";
+import { getUsers } from "@/server/features/users/user.repository";
+import { getCurrentUserId } from "@/server/lib/current-user";
+import { getRoles } from "@/server/features/permissions/permission.repository";
+import { requirePermission } from "@/server/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";

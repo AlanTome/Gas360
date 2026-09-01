@@ -1,27 +1,14 @@
-import { eq } from "drizzle-orm";
-
 import { BackButton } from "@/components/back-button";
 import { Card } from "@/components/ui/card";
 import { ProfileForm } from "@/features/profile/ProfileForm";
-import { db } from "@/db/client";
-import { roles, users } from "@/db/schema";
-import { getCurrentUserId } from "@/lib/current-user";
+import { getProfileByUserId } from "@/server/features/profile/profile.repository";
+import { getCurrentUserId } from "@/server/lib/current-user";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProfilePage() {
   const userId = await getCurrentUserId();
-  const [user] = await db
-    .select({
-      id: users.id,
-      name: users.name,
-      email: users.email,
-      hasAvatar: users.avatarImage,
-      roleName: roles.name,
-    })
-    .from(users)
-    .innerJoin(roles, eq(roles.id, users.roleId))
-    .where(eq(users.id, userId));
+  const user = await getProfileByUserId(userId);
 
   return (
     <div className="flex flex-col gap-6 p-8">

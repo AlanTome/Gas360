@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { SESSION_COOKIE_NAME } from "@/lib/session-cookie-name";
+import { SESSION_COOKIE_NAME } from "@/server/lib/session-cookie-name";
 
 const PUBLIC_PATHS = ["/login"];
 

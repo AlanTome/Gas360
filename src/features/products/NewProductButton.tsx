@@ -14,7 +14,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-import { createProduct } from "./actions";
+import { createProduct } from "@/server/features/products/product.actions";
 import { ProductForm } from "./ProductForm";
 
 type NewProductButtonProps = {

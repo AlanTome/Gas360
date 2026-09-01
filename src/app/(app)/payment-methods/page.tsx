@@ -6,8 +6,8 @@ import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { NewPaymentMethodButton } from "@/features/payments/NewPaymentMethodButton";
 import { PaymentMethodsTable } from "@/features/payments/PaymentMethodsTable";
-import { getPaymentMethods } from "@/features/payments/queries";
-import { getCurrentPermissionKeys } from "@/lib/require-permission";
+import { getPaymentMethods } from "@/server/features/payments/payment-method.repository";
+import { getCurrentPermissionKeys } from "@/server/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";

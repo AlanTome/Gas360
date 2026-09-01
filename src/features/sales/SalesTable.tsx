@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCurrency } from "@/utils/format-currency";
 
-import type { getSales } from "./queries";
+import type { getSales } from "@/server/features/sales/sale.repository";
 
 type SalesTableProps = {
   sales: Awaited<ReturnType<typeof getSales>>["items"];

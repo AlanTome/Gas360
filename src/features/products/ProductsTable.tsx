@@ -25,9 +25,9 @@ import {
 } from "@/components/ui/table";
 import { formatCurrency } from "@/utils/format-currency";
 
-import { setProductActive, updateProduct } from "./actions";
+import { setProductActive, updateProduct } from "@/server/features/products/product.actions";
 import { ProductForm } from "./ProductForm";
-import type { getProductsWithStock } from "./queries";
+import type { getProductsWithStock } from "@/server/features/products/product.repository";
 
 type ProductsTableProduct = Awaited<ReturnType<typeof getProductsWithStock>>["items"][number];
 

@@ -13,13 +13,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { StatCard } from "@/features/finance/StatCard";
-import { getFinancialSummary } from "@/features/finance/queries";
+import { getFinancialSummary } from "@/server/features/finance/finance.repository";
 import {
   getExpensesInRange,
   getSalesByPaymentMethod,
   getSalesByProduct,
-} from "@/features/reports/queries";
-import { requirePermission } from "@/lib/require-permission";
+} from "@/server/features/reports/reports.repository";
+import { requirePermission } from "@/server/lib/require-permission";
 import { getCurrentMonthRange } from "@/utils/date-range";
 import { formatCurrency } from "@/utils/format-currency";
 

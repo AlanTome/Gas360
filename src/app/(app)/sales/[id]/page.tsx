@@ -4,10 +4,10 @@ import { BackButton } from "@/components/back-button";
 import { ConfirmActionButton } from "@/components/confirm-action-button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { cancelSale } from "@/features/sales/actions";
-import { getSaleById, getSaleItems, getSalePayment } from "@/features/sales/queries";
-import { getCustomerById } from "@/features/customers/queries";
-import { getCurrentPermissionKeys } from "@/lib/require-permission";
+import { cancelSale } from "@/server/features/sales/sale.actions";
+import { getSaleById, getSaleItems, getSalePayment } from "@/server/features/sales/sale.repository";
+import { getCustomerById } from "@/server/features/customers/customer.repository";
+import { getCurrentPermissionKeys } from "@/server/lib/require-permission";
 import { formatCurrency } from "@/utils/format-currency";
 
 type SaleDetailsPageProps = {

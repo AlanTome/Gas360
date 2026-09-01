@@ -27,9 +27,9 @@ import {
 import { formatCpf } from "@/utils/format-cpf";
 import { formatPhone } from "@/utils/format-phone";
 
-import { setCustomerActive, updateCustomer } from "./actions";
+import { setCustomerActive, updateCustomer } from "@/server/features/customers/customer.actions";
 import { CustomerForm } from "./CustomerForm";
-import type { getCustomers } from "./queries";
+import type { getCustomers } from "@/server/features/customers/customer.repository";
 
 type CustomersTableCustomer = Awaited<ReturnType<typeof getCustomers>>["items"][number];
 

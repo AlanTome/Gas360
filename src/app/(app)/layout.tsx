@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { db } from "@/db/client";
-import { roles, users } from "@/db/schema";
-import { getUserPermissionKeys } from "@/features/permissions/queries";
-import { getSessionUserId } from "@/lib/session";
+import { db } from "@/server/db/client";
+import { roles, users } from "@/server/db/schema";
+import { getUserPermissionKeys } from "@/server/features/permissions/permission.repository";
+import { getSessionUserId } from "@/server/lib/session";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const userId = await getSessionUserId();

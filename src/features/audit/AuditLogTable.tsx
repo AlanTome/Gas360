@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/table";
 
 import { AUDIT_ACTION_LABELS, AUDIT_ENTITY_LABELS } from "./labels";
-import type { getAuditLogs } from "./queries";
+import type { getAuditLogs } from "@/server/features/audit/audit.repository";
 
 type AuditLogTableProps = {
   logs: Awaited<ReturnType<typeof getAuditLogs>>["items"];

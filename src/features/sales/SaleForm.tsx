@@ -30,8 +30,8 @@ import { formatCurrency } from "@/utils/format-currency";
 import { formatPhone } from "@/utils/format-phone";
 import { todayDateInputValue } from "@/utils/today-date-input-value";
 
-import { createSale, type SaleFormState } from "./actions";
-import type { SaleFormItem } from "./schema";
+import { createSale, type SaleFormState } from "@/server/features/sales/sale.actions";
+import type { SaleFormItem } from "@/server/features/sales/sale.schema";
 
 type SaleFormProduct = {
   id: number;

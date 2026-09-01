@@ -3,7 +3,7 @@ import { LayoutDashboard, Package, ShieldCheck, ShoppingCart, Wallet, type Lucid
 
 import { BrandLogo } from "@/components/brand-logo";
 import { LoginForm } from "@/features/auth/LoginForm";
-import { getSessionUserId } from "@/lib/session";
+import { getSessionUserId } from "@/server/lib/session";
 
 type Feature = {
   icon: LucideIcon;

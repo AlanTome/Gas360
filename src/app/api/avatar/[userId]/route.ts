@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
-import { db } from "@/db/client";
-import { users } from "@/db/schema";
-import { getSessionUserId } from "@/lib/session";
+import { db } from "@/server/db/client";
+import { users } from "@/server/db/schema";
+import { getSessionUserId } from "@/server/lib/session";
 
 export async function GET(
   _request: Request,

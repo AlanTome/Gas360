@@ -14,7 +14,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-import { createUser } from "./actions";
+import { createUser } from "@/server/features/users/user.actions";
 import { UserForm } from "./UserForm";
 
 type NewUserButtonRole = {

@@ -9,9 +9,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFormErrorToast } from "@/hooks/use-form-error-toast";
-import type { PermissionKey } from "@/lib/permissions";
+import type { PermissionKey } from "@/server/lib/permissions";
 
-import { createRole, deleteRole, setRolePermission, type RoleFormState } from "./actions";
+import { createRole, deleteRole, setRolePermission, type RoleFormState } from "@/server/features/permissions/permission.actions";
 
 type Role = {
   id: number;

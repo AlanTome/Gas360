@@ -22,9 +22,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import { updateUser } from "./actions";
+import { updateUser } from "@/server/features/users/user.actions";
 import { UserForm } from "./UserForm";
-import type { getUsers } from "./queries";
+import type { getUsers } from "@/server/features/users/user.repository";
 
 type UsersTableUser = Awaited<ReturnType<typeof getUsers>>["items"][number];
 

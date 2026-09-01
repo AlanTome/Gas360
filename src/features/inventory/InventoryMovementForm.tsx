@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 
-import { createInventoryAdjustment, type InventoryAdjustmentFormState } from "./actions";
+import { createInventoryAdjustment, type InventoryAdjustmentFormState } from "@/server/features/inventory/inventory.actions";
 
 type InventoryMovementFormProduct = {
   id: number;

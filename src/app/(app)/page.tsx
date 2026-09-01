@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CircleDollarSign, ShoppingBag, Tag, TrendingUp } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { getTodayVsYesterday, getDailyRevenue, calculateTrendPercent } from "@/features/dashboard/queries";
+import { getTodayVsYesterday, getDailyRevenue, calculateTrendPercent } from "@/server/features/dashboard/dashboard.repository";
 import { DailyRevenueChart } from "@/features/dashboard/DailyRevenueChart";
 import { ExpensesCard } from "@/features/dashboard/ExpensesCard";
 import { LowStockCard } from "@/features/dashboard/LowStockCard";
@@ -11,11 +11,11 @@ import { QuickActionsCard } from "@/features/dashboard/QuickActionsCard";
 import { RecentSalesCard } from "@/features/dashboard/RecentSalesCard";
 import { StatCard } from "@/features/dashboard/StatCard";
 import { TopProductsCard } from "@/features/dashboard/TopProductsCard";
-import { getExpensesInRange, getSalesByPaymentMethod, getSalesByProduct } from "@/features/reports/queries";
-import { getUserPermissionKeys } from "@/features/permissions/queries";
-import { getLowStockProducts } from "@/features/products/queries";
-import { getRecentSales } from "@/features/sales/queries";
-import { getSessionUserId } from "@/lib/session";
+import { getExpensesInRange, getSalesByPaymentMethod, getSalesByProduct } from "@/server/features/reports/reports.repository";
+import { getUserPermissionKeys } from "@/server/features/permissions/permission.repository";
+import { getLowStockProducts } from "@/server/features/products/product.repository";
+import { getRecentSales } from "@/server/features/sales/sale.repository";
+import { getSessionUserId } from "@/server/lib/session";
 import { formatDateParam, getCurrentMonthRange, shiftDate } from "@/utils/date-range";
 import { formatCurrency } from "@/utils/format-currency";
 

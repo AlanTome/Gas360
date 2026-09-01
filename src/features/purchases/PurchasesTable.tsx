@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCurrency } from "@/utils/format-currency";
 
-import type { getPurchases } from "./queries";
+import type { getPurchases } from "@/server/features/purchases/purchase.repository";
 
 type PurchasesTableProps = {
   purchases: Awaited<ReturnType<typeof getPurchases>>["items"];

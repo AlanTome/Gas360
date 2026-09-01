@@ -6,8 +6,8 @@ import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { NewProductButton } from "@/features/products/NewProductButton";
 import { ProductsTable } from "@/features/products/ProductsTable";
-import { getProductsWithStock } from "@/features/products/queries";
-import { getCurrentPermissionKeys } from "@/lib/require-permission";
+import { getProductsWithStock } from "@/server/features/products/product.repository";
+import { getCurrentPermissionKeys } from "@/server/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";

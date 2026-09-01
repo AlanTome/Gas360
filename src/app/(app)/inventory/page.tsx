@@ -6,8 +6,8 @@ import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { InventoryMovementsTable } from "@/features/inventory/InventoryMovementsTable";
 import { NewInventoryAdjustmentButton } from "@/features/inventory/NewInventoryAdjustmentButton";
-import { getInventoryMovements } from "@/features/inventory/queries";
-import { getActiveProducts } from "@/features/products/queries";
+import { getInventoryMovements } from "@/server/features/inventory/inventory.repository";
+import { getActiveProducts } from "@/server/features/products/product.repository";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";

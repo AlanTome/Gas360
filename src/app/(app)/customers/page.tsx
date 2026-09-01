@@ -6,8 +6,8 @@ import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { CustomersTable } from "@/features/customers/CustomersTable";
 import { NewCustomerButton } from "@/features/customers/NewCustomerButton";
-import { getCustomers } from "@/features/customers/queries";
-import { getCurrentPermissionKeys } from "@/lib/require-permission";
+import { getCustomers } from "@/server/features/customers/customer.repository";
+import { getCurrentPermissionKeys } from "@/server/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";

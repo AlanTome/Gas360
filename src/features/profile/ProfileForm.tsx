@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 
-import { updateProfile, type ProfileFormState } from "./actions";
+import { updateProfile, type ProfileFormState } from "@/server/features/profile/profile.actions";
 
 const initialState: ProfileFormState = {};
 

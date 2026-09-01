@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 
-import type { UserFormState } from "./actions";
+import type { UserFormState } from "@/server/features/users/user.actions";
 
 type UserFormRole = {
   id: number;

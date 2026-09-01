@@ -5,8 +5,8 @@ import { ListTableSkeleton } from "@/components/list-table-skeleton";
 import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { AuditLogTable } from "@/features/audit/AuditLogTable";
-import { getAuditLogs } from "@/features/audit/queries";
-import { requirePermission } from "@/lib/require-permission";
+import { getAuditLogs } from "@/server/features/audit/audit.repository";
+import { requirePermission } from "@/server/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";

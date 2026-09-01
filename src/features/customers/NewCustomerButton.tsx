@@ -15,7 +15,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-import { createCustomer } from "./actions";
+import { createCustomer } from "@/server/features/customers/customer.actions";
 
 type NewCustomerButtonProps = {
   defaultOpen?: boolean;

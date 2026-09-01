@@ -39,8 +39,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { logout } from "@/features/auth/actions";
-import type { PermissionKey } from "@/lib/permissions";
+import { logout } from "@/server/features/auth/auth.actions";
+import type { PermissionKey } from "@/server/lib/permissions";
 
 type NavItem = {
   href: string;

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { BackButton } from "@/components/back-button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { getPurchaseById, getPurchaseItems } from "@/features/purchases/queries";
+import { getPurchaseById, getPurchaseItems } from "@/server/features/purchases/purchase.repository";
 import { formatCurrency } from "@/utils/format-currency";
 
 type PurchaseDetailsPageProps = {

@@ -8,7 +8,7 @@ import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SalesTable } from "@/features/sales/SalesTable";
-import { getSales } from "@/features/sales/queries";
+import { getSales } from "@/server/features/sales/sale.repository";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";

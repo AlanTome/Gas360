@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 import { todayDateInputValue } from "@/utils/today-date-input-value";
 
-import type { ExpenseFormState } from "./actions";
+import type { ExpenseFormState } from "@/server/features/expenses/expense.actions";
 
 type ExpenseFormValues = {
   description: string;

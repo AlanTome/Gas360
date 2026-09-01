@@ -14,7 +14,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-import { createExpense } from "./actions";
+import { createExpense } from "@/server/features/expenses/expense.actions";
 import { ExpenseForm } from "./ExpenseForm";
 
 type NewExpenseButtonProps = {
