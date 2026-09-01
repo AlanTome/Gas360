@@ -4,12 +4,12 @@ import { ListNavigationProvider } from "@/components/list-navigation-provider";
 import { ListTableSkeleton } from "@/components/list-table-skeleton";
 import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
-import { NewUserButton } from "@/features/users/NewUserButton";
-import { UsersTable } from "@/features/users/UsersTable";
-import { getUsers } from "@/server/features/users/user.repository";
-import { getCurrentUserId } from "@/server/lib/current-user";
-import { getRoles } from "@/server/features/permissions/permission.repository";
-import { requirePermission } from "@/server/lib/require-permission";
+import { NewUserButton } from "@/front/users/NewUserButton";
+import { UsersTable } from "@/front/users/UsersTable";
+import { getUsers } from "@/api/features/users/user.repository";
+import { getCurrentUserId } from "@/api/lib/current-user";
+import { getRoles } from "@/api/features/permissions/permission.repository";
+import { requirePermission } from "@/api/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";

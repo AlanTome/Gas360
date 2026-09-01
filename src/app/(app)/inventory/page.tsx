@@ -4,10 +4,10 @@ import { ListNavigationProvider } from "@/components/list-navigation-provider";
 import { ListTableSkeleton } from "@/components/list-table-skeleton";
 import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
-import { InventoryMovementsTable } from "@/features/inventory/InventoryMovementsTable";
-import { NewInventoryAdjustmentButton } from "@/features/inventory/NewInventoryAdjustmentButton";
-import { getInventoryMovements } from "@/server/features/inventory/inventory.repository";
-import { getActiveProducts } from "@/server/features/products/product.repository";
+import { InventoryMovementsTable } from "@/front/inventory/InventoryMovementsTable";
+import { NewInventoryAdjustmentButton } from "@/front/inventory/NewInventoryAdjustmentButton";
+import { getInventoryMovements } from "@/api/features/inventory/inventory.repository";
+import { getActiveProducts } from "@/api/features/products/product.repository";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";

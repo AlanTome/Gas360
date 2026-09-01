@@ -4,10 +4,10 @@ import { ListNavigationProvider } from "@/components/list-navigation-provider";
 import { ListTableSkeleton } from "@/components/list-table-skeleton";
 import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
-import { NewPaymentMethodButton } from "@/features/payments/NewPaymentMethodButton";
-import { PaymentMethodsTable } from "@/features/payments/PaymentMethodsTable";
-import { getPaymentMethods } from "@/server/features/payments/payment-method.repository";
-import { getCurrentPermissionKeys } from "@/server/lib/require-permission";
+import { NewPaymentMethodButton } from "@/front/payments/NewPaymentMethodButton";
+import { PaymentMethodsTable } from "@/front/payments/PaymentMethodsTable";
+import { getPaymentMethods } from "@/api/features/payments/payment-method.repository";
+import { getCurrentPermissionKeys } from "@/api/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";

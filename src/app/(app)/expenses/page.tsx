@@ -4,10 +4,10 @@ import { ListNavigationProvider } from "@/components/list-navigation-provider";
 import { ListTableSkeleton } from "@/components/list-table-skeleton";
 import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
-import { ExpensesTable } from "@/features/expenses/ExpensesTable";
-import { NewExpenseButton } from "@/features/expenses/NewExpenseButton";
-import { getExpenses } from "@/server/features/expenses/expense.repository";
-import { getCurrentPermissionKeys } from "@/server/lib/require-permission";
+import { ExpensesTable } from "@/front/expenses/ExpensesTable";
+import { NewExpenseButton } from "@/front/expenses/NewExpenseButton";
+import { getExpenses } from "@/api/features/expenses/expense.repository";
+import { getCurrentPermissionKeys } from "@/api/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";

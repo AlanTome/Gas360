@@ -4,10 +4,10 @@ import { ListNavigationProvider } from "@/components/list-navigation-provider";
 import { ListTableSkeleton } from "@/components/list-table-skeleton";
 import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
-import { NewProductButton } from "@/features/products/NewProductButton";
-import { ProductsTable } from "@/features/products/ProductsTable";
-import { getProductsWithStock } from "@/server/features/products/product.repository";
-import { getCurrentPermissionKeys } from "@/server/lib/require-permission";
+import { NewProductButton } from "@/front/products/NewProductButton";
+import { ProductsTable } from "@/front/products/ProductsTable";
+import { getProductsWithStock } from "@/api/features/products/product.repository";
+import { getCurrentPermissionKeys } from "@/api/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";

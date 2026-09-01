@@ -7,8 +7,8 @@ import { ListTableSkeleton } from "@/components/list-table-skeleton";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { SalesTable } from "@/features/sales/SalesTable";
-import { getSales } from "@/server/features/sales/sale.repository";
+import { SalesTable } from "@/front/sales/SalesTable";
+import { getSales } from "@/api/features/sales/sale.repository";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";

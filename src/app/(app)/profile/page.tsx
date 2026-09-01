@@ -1,8 +1,8 @@
 import { BackButton } from "@/components/back-button";
 import { Card } from "@/components/ui/card";
-import { ProfileForm } from "@/features/profile/ProfileForm";
-import { getProfileByUserId } from "@/server/features/profile/profile.repository";
-import { getCurrentUserId } from "@/server/lib/current-user";
+import { ProfileForm } from "@/front/profile/ProfileForm";
+import { getProfileByUserId } from "@/api/features/profile/profile.repository";
+import { getCurrentUserId } from "@/api/lib/current-user";
 
 export const dynamic = "force-dynamic";
 

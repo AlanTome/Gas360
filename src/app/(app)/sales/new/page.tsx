@@ -1,8 +1,8 @@
 import { BackButton } from "@/components/back-button";
-import { SaleForm } from "@/features/sales/SaleForm";
-import { getActiveCustomers } from "@/server/features/customers/customer.repository";
-import { getActivePaymentMethods } from "@/server/features/payments/payment-method.repository";
-import { getActiveProducts } from "@/server/features/products/product.repository";
+import { SaleForm } from "@/front/sales/SaleForm";
+import { getActiveCustomers } from "@/api/features/customers/customer.repository";
+import { getActivePaymentMethods } from "@/api/features/payments/payment-method.repository";
+import { getActiveProducts } from "@/api/features/products/product.repository";
 
 export const dynamic = "force-dynamic";
 

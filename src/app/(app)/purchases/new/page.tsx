@@ -1,6 +1,6 @@
 import { BackButton } from "@/components/back-button";
-import { PurchaseForm } from "@/features/purchases/PurchaseForm";
-import { getActiveProducts } from "@/server/features/products/product.repository";
+import { PurchaseForm } from "@/front/purchases/PurchaseForm";
+import { getActiveProducts } from "@/api/features/products/product.repository";
 
 export default async function NewPurchasePage() {
   const products = await getActiveProducts();

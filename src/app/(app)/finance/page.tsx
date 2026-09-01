@@ -2,11 +2,11 @@ import Link from "next/link";
 
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/ui/button";
-import { MonthlyTrendChart } from "@/features/finance/MonthlyTrendChart";
-import { MonthlyTrendTable } from "@/features/finance/MonthlyTrendTable";
-import { StatCard } from "@/features/finance/StatCard";
-import { getFinancialSummary, getMonthlySummaries } from "@/server/features/finance/finance.repository";
-import { requirePermission } from "@/server/lib/require-permission";
+import { MonthlyTrendChart } from "@/front/finance/MonthlyTrendChart";
+import { MonthlyTrendTable } from "@/front/finance/MonthlyTrendTable";
+import { StatCard } from "@/front/finance/StatCard";
+import { getFinancialSummary, getMonthlySummaries } from "@/api/features/finance/finance.repository";
+import { requirePermission } from "@/api/lib/require-permission";
 import {
   formatMonthLabel,
   formatMonthParam,

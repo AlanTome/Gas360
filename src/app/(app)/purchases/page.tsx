@@ -7,8 +7,8 @@ import { ListTableSkeleton } from "@/components/list-table-skeleton";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { PurchasesTable } from "@/features/purchases/PurchasesTable";
-import { getPurchases } from "@/server/features/purchases/purchase.repository";
+import { PurchasesTable } from "@/front/purchases/PurchasesTable";
+import { getPurchases } from "@/api/features/purchases/purchase.repository";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";

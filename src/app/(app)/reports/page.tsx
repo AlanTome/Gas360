@@ -12,14 +12,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { StatCard } from "@/features/finance/StatCard";
-import { getFinancialSummary } from "@/server/features/finance/finance.repository";
+import { StatCard } from "@/front/finance/StatCard";
+import { getFinancialSummary } from "@/api/features/finance/finance.repository";
 import {
   getExpensesInRange,
   getSalesByPaymentMethod,
   getSalesByProduct,
-} from "@/server/features/reports/reports.repository";
-import { requirePermission } from "@/server/lib/require-permission";
+} from "@/api/features/reports/reports.repository";
+import { requirePermission } from "@/api/lib/require-permission";
 import { getCurrentMonthRange } from "@/utils/date-range";
 import { formatCurrency } from "@/utils/format-currency";
 

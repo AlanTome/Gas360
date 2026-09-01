@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import { LayoutDashboard, Package, ShieldCheck, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand-logo";
-import { LoginForm } from "@/features/auth/LoginForm";
-import { getSessionUserId } from "@/server/lib/session";
+import { LoginForm } from "@/front/auth/LoginForm";
+import { getSessionUserId } from "@/api/lib/session";
 
 type Feature = {
   icon: LucideIcon;
