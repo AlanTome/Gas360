@@ -48,7 +48,7 @@ export function InventoryMovementsTable({ movements, search }: InventoryMovement
       <TableBody>
         {movements.map((movement) => (
           <TableRow key={movement.id}>
-            <TableCell>{movement.createdAt.toLocaleDateString("pt-BR")}</TableCell>
+            <TableCell>{new Date(movement.createdAt).toLocaleDateString("pt-BR")}</TableCell>
             <TableCell className="font-medium">{movement.productName}</TableCell>
             <TableCell>
               <Badge variant="secondary">{movementTypeLabels[movement.type] ?? movement.type}</Badge>

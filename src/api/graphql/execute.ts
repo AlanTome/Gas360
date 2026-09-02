@@ -18,5 +18,11 @@ export async function executeGraphQL<TData = Record<string, unknown>>(
     throw new Error(result.errors[0].message);
   }
 
-  return result.data as TData;
+  // graphql-js monta o resultado com objetos de protótipo nulo em alguns
+  // pontos internos — o React Server Components não aceita passar isso pra
+  // um Client Component ("Classes or null prototypes are not supported").
+  // Um round-trip por JSON é seguro aqui (o dado já é 100% serializável, é
+  // exatamente o que aconteceria se isso viajasse por HTTP de verdade) e
+  // garante objetos comuns.
+  return JSON.parse(JSON.stringify(result.data)) as TData;
 }
