@@ -2,23 +2,46 @@ import { notFound } from "next/navigation";
 
 import { BackButton } from "@/components/back-button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { getPurchaseById, getPurchaseItems } from "@/api/features/purchases/purchase.repository";
+import type { getPurchaseById, getPurchaseItems } from "@/api/features/purchases/purchase.repository";
+import { executeGraphQL } from "@/api/graphql/execute";
 import { formatCurrency } from "@/utils/format-currency";
 
 type PurchaseDetailsPageProps = {
   params: Promise<{ id: string }>;
 };
 
+const PURCHASE_QUERY = /* GraphQL */ `
+  query PurchaseDetails($id: Int!) {
+    purchase(id: $id) {
+      id
+      supplierName
+      purchasedAt
+      totalCost
+    }
+    purchaseItems(purchaseId: $id) {
+      id
+      productName
+      quantity
+      unitCost
+    }
+  }
+`;
+
+type PurchaseQueryResult = {
+  purchase: Awaited<ReturnType<typeof getPurchaseById>> | null;
+  purchaseItems: Awaited<ReturnType<typeof getPurchaseItems>>;
+};
+
 export default async function PurchaseDetailsPage({ params }: PurchaseDetailsPageProps) {
   const { id } = await params;
   const purchaseId = Number(id);
-  const purchase = Number.isNaN(purchaseId) ? undefined : await getPurchaseById(purchaseId);
+  const { purchase, purchaseItems: items } = Number.isNaN(purchaseId)
+    ? { purchase: null, purchaseItems: [] }
+    : await executeGraphQL<PurchaseQueryResult>(PURCHASE_QUERY, { id: purchaseId });
 
   if (!purchase) {
     notFound();
   }
-
-  const items = await getPurchaseItems(purchase.id);
 
   return (
     <div className="flex flex-col gap-6 p-8">

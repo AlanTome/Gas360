@@ -2,7 +2,11 @@ import Link from "next/link";
 import { CircleDollarSign, ShoppingBag, Tag, TrendingUp } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { getTodayVsYesterday, getDailyRevenue, calculateTrendPercent } from "@/api/features/dashboard/dashboard.repository";
+import {
+  calculateTrendPercent,
+  type getDailyRevenue,
+  type getTodayVsYesterday,
+} from "@/api/features/dashboard/dashboard.repository";
 import { DailyRevenueChart } from "@/front/dashboard/DailyRevenueChart";
 import { ExpensesCard } from "@/front/dashboard/ExpensesCard";
 import { LowStockCard } from "@/front/dashboard/LowStockCard";
@@ -11,13 +15,94 @@ import { QuickActionsCard } from "@/front/dashboard/QuickActionsCard";
 import { RecentSalesCard } from "@/front/dashboard/RecentSalesCard";
 import { StatCard } from "@/front/dashboard/StatCard";
 import { TopProductsCard } from "@/front/dashboard/TopProductsCard";
-import { getExpensesInRange, getSalesByPaymentMethod, getSalesByProduct } from "@/api/features/reports/reports.repository";
+import type {
+  getExpensesInRange,
+  getSalesByPaymentMethod,
+  getSalesByProduct,
+} from "@/api/features/reports/reports.repository";
 import { getUserPermissionKeys } from "@/api/features/permissions/permission.repository";
-import { getLowStockProducts } from "@/api/features/products/product.repository";
-import { getRecentSales } from "@/api/features/sales/sale.repository";
+import type { getLowStockProducts } from "@/api/features/products/product.repository";
+import type { getRecentSales } from "@/api/features/sales/sale.repository";
+import { executeGraphQL } from "@/api/graphql/execute";
 import { getSessionUserId } from "@/api/lib/session";
 import { formatDateParam, getCurrentMonthRange, shiftDate } from "@/utils/date-range";
 import { formatCurrency } from "@/utils/format-currency";
+
+const HOME_ALWAYS_QUERY = /* GraphQL */ `
+  query HomeAlwaysData($sevenDaysAgo: String!, $today: String!, $monthStart: String!, $monthEnd: String!) {
+    lowStockProducts(threshold: 5) {
+      id
+      name
+      unit
+      stock
+    }
+    salesByProduct(startDate: $sevenDaysAgo, endDate: $today) {
+      productId
+      productName
+      quantity
+      revenue
+    }
+    expensesInRange(startDate: $monthStart, endDate: $monthEnd) {
+      id
+      description
+      amount
+      expenseDate
+      active
+    }
+    recentSales(limit: 5) {
+      id
+      status
+      totalAmount
+      soldAt
+      paymentMethodName
+      customerName
+    }
+  }
+`;
+
+type HomeAlwaysQueryResult = {
+  lowStockProducts: Awaited<ReturnType<typeof getLowStockProducts>>;
+  salesByProduct: Awaited<ReturnType<typeof getSalesByProduct>>;
+  expensesInRange: Awaited<ReturnType<typeof getExpensesInRange>>;
+  recentSales: Awaited<ReturnType<typeof getRecentSales>>;
+};
+
+const HOME_FINANCIAL_QUERY = /* GraphQL */ `
+  query HomeFinancialData($today: String!) {
+    todayVsYesterday {
+      today {
+        date
+        revenue
+        netProfit
+        salesCount
+        averageTicket
+      }
+      yesterday {
+        date
+        revenue
+        netProfit
+        salesCount
+        averageTicket
+      }
+    }
+    dailyRevenue(days: 7) {
+      date
+      revenue
+    }
+    salesByPaymentMethod(startDate: $today, endDate: $today) {
+      paymentMethodId
+      paymentMethodName
+      quantity
+      total
+    }
+  }
+`;
+
+type HomeFinancialQueryResult = {
+  todayVsYesterday: Awaited<ReturnType<typeof getTodayVsYesterday>>;
+  dailyRevenue: Awaited<ReturnType<typeof getDailyRevenue>>;
+  salesByPaymentMethod: Awaited<ReturnType<typeof getSalesByPaymentMethod>>;
+};
 
 export const dynamic = "force-dynamic";
 
@@ -39,23 +124,23 @@ export default async function Home() {
   const sevenDaysAgoStr = shiftDate(todayStr, -6);
   const monthRange = getCurrentMonthRange();
 
-  const [
-    financialToday,
-    dailyRevenue,
-    todayPaymentBreakdown,
-    lowStockProducts,
-    topProducts,
-    monthExpenses,
-    recentSales,
-  ] = await Promise.all([
-    canViewFinancial ? getTodayVsYesterday() : null,
-    canViewFinancial ? getDailyRevenue(7) : null,
-    canViewFinancial ? getSalesByPaymentMethod(todayStr, todayStr) : null,
-    getLowStockProducts(LOW_STOCK_THRESHOLD),
-    getSalesByProduct(sevenDaysAgoStr, todayStr),
-    getExpensesInRange(monthRange.start, monthRange.end),
-    getRecentSales(5),
+  const [alwaysData, financialData] = await Promise.all([
+    executeGraphQL<HomeAlwaysQueryResult>(HOME_ALWAYS_QUERY, {
+      sevenDaysAgo: sevenDaysAgoStr,
+      today: todayStr,
+      monthStart: monthRange.start,
+      monthEnd: monthRange.end,
+    }),
+    canViewFinancial
+      ? executeGraphQL<HomeFinancialQueryResult>(HOME_FINANCIAL_QUERY, { today: todayStr })
+      : Promise.resolve(null),
   ]);
+
+  const { lowStockProducts, salesByProduct: topProducts, expensesInRange: monthExpenses, recentSales } =
+    alwaysData;
+  const financialToday = financialData?.todayVsYesterday ?? null;
+  const dailyRevenue = financialData?.dailyRevenue ?? null;
+  const todayPaymentBreakdown = financialData?.salesByPaymentMethod ?? null;
 
   const chartData = (dailyRevenue ?? []).map((point) => ({
     label: new Date(`${point.date}T00:00:00`).toLocaleDateString("pt-BR", {

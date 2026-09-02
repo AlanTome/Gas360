@@ -6,7 +6,8 @@ import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { ExpensesTable } from "@/front/expenses/ExpensesTable";
 import { NewExpenseButton } from "@/front/expenses/NewExpenseButton";
-import { getExpenses } from "@/api/features/expenses/expense.repository";
+import type { getExpenses } from "@/api/features/expenses/expense.repository";
+import { executeGraphQL } from "@/api/graphql/execute";
 import { getCurrentPermissionKeys } from "@/api/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
@@ -16,13 +17,32 @@ type ExpensesPageProps = {
   searchParams: Promise<{ page?: string; pageSize?: string; q?: string; new?: string }>;
 };
 
+const EXPENSES_QUERY = /* GraphQL */ `
+  query Expenses($page: Int!, $pageSize: Int!, $search: String) {
+    expenses(page: $page, pageSize: $pageSize, search: $search) {
+      items {
+        id
+        description
+        amount
+        expenseDate
+        active
+      }
+      totalCount
+    }
+  }
+`;
+
+type ExpensesQueryResult = {
+  expenses: Awaited<ReturnType<typeof getExpenses>>;
+};
+
 export default async function ExpensesPage({ searchParams }: ExpensesPageProps) {
   const { page: pageParam, pageSize: pageSizeParam, q, new: newParam } = await searchParams;
   const page = parsePageParam(pageParam);
   const pageSize = parsePageSizeParam(pageSizeParam);
   const search = parseSearchParam(q);
-  const [{ items: expenses, totalCount }, permissionKeys] = await Promise.all([
-    getExpenses(page, pageSize, search),
+  const [{ expenses: { items: expenses, totalCount } }, permissionKeys] = await Promise.all([
+    executeGraphQL<ExpensesQueryResult>(EXPENSES_QUERY, { page, pageSize, search: search ?? null }),
     getCurrentPermissionKeys(),
   ]);
   const canManageSensitive = permissionKeys.has("manage_sensitive");

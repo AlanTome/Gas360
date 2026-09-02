@@ -6,7 +6,8 @@ import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { CustomersTable } from "@/front/customers/CustomersTable";
 import { NewCustomerButton } from "@/front/customers/NewCustomerButton";
-import { getCustomers } from "@/api/features/customers/customer.repository";
+import type { getCustomers } from "@/api/features/customers/customer.repository";
+import { executeGraphQL } from "@/api/graphql/execute";
 import { getCurrentPermissionKeys } from "@/api/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
@@ -16,13 +17,33 @@ type CustomersPageProps = {
   searchParams: Promise<{ page?: string; pageSize?: string; q?: string; new?: string }>;
 };
 
+const CUSTOMERS_QUERY = /* GraphQL */ `
+  query Customers($page: Int!, $pageSize: Int!, $search: String) {
+    customers(page: $page, pageSize: $pageSize, search: $search) {
+      items {
+        id
+        name
+        phone
+        address
+        cpf
+        active
+      }
+      totalCount
+    }
+  }
+`;
+
+type CustomersQueryResult = {
+  customers: Awaited<ReturnType<typeof getCustomers>>;
+};
+
 export default async function CustomersPage({ searchParams }: CustomersPageProps) {
   const { page: pageParam, pageSize: pageSizeParam, q, new: newParam } = await searchParams;
   const page = parsePageParam(pageParam);
   const pageSize = parsePageSizeParam(pageSizeParam);
   const search = parseSearchParam(q);
-  const [{ items: customers, totalCount }, permissionKeys] = await Promise.all([
-    getCustomers(page, pageSize, search),
+  const [{ customers: { items: customers, totalCount } }, permissionKeys] = await Promise.all([
+    executeGraphQL<CustomersQueryResult>(CUSTOMERS_QUERY, { page, pageSize, search: search ?? null }),
     getCurrentPermissionKeys(),
   ]);
   const canManageSensitive = permissionKeys.has("manage_sensitive");

@@ -2,23 +2,50 @@
 
 import { revalidatePath } from "next/cache";
 
-import { requireActionPermission } from "@/api/lib/require-action-permission";
-
-import * as permissionService from "./permission.service";
+import { executeGraphQL } from "@/api/graphql/execute";
+import { fromFieldErrorList, type FieldErrorType } from "@/api/graphql/field-errors";
 
 export type RoleFormState = {
   errors?: Record<string, string[]>;
 };
 
+type RoleMutationPayload = { success: boolean; errors: FieldErrorType[] | null };
+
+const CREATE_ROLE_MUTATION = /* GraphQL */ `
+  mutation CreateRole($name: String!) {
+    createRole(name: $name) {
+      success
+      errors {
+        field
+        messages
+      }
+    }
+  }
+`;
+
+const DELETE_ROLE_MUTATION = /* GraphQL */ `
+  mutation DeleteRole($roleId: Int!) {
+    deleteRole(roleId: $roleId)
+  }
+`;
+
+const SET_ROLE_PERMISSION_MUTATION = /* GraphQL */ `
+  mutation SetRolePermission($roleId: Int!, $permissionId: Int!, $enabled: Boolean!) {
+    setRolePermission(roleId: $roleId, permissionId: $permissionId, enabled: $enabled)
+  }
+`;
+
 export async function createRole(
   _prevState: RoleFormState,
   formData: FormData,
 ): Promise<RoleFormState> {
-  const currentUserId = await requireActionPermission("manage_users");
+  const nameValue = formData.get("name");
+  const data = await executeGraphQL<{ createRole: RoleMutationPayload }>(CREATE_ROLE_MUTATION, {
+    name: typeof nameValue === "string" ? nameValue : "",
+  });
 
-  const result = await permissionService.createRole(currentUserId, formData.get("name"));
-  if (!result.success) {
-    return { errors: result.errors };
+  if (!data.createRole.success) {
+    return { errors: fromFieldErrorList(data.createRole.errors) };
   }
 
   revalidatePath("/permissions");
@@ -26,8 +53,7 @@ export async function createRole(
 }
 
 export async function deleteRole(roleId: number): Promise<void> {
-  const currentUserId = await requireActionPermission("manage_users");
-  await permissionService.deleteRole(currentUserId, roleId);
+  await executeGraphQL(DELETE_ROLE_MUTATION, { roleId });
   revalidatePath("/permissions");
 }
 
@@ -36,8 +62,7 @@ export async function setRolePermission(
   permissionId: number,
   enabled: boolean,
 ): Promise<void> {
-  const currentUserId = await requireActionPermission("manage_users");
-  await permissionService.setRolePermission(currentUserId, roleId, permissionId, enabled);
+  await executeGraphQL(SET_ROLE_PERMISSION_MUTATION, { roleId, permissionId, enabled });
   revalidatePath("/permissions");
   revalidatePath("/", "layout");
 }

@@ -2,29 +2,47 @@
 
 import { revalidatePath } from "next/cache";
 
-import { getCurrentUserId } from "@/api/lib/current-user";
+import { executeGraphQL } from "@/api/graphql/execute";
+import { fromFieldErrorList, type FieldErrorType } from "@/api/graphql/field-errors";
 import { redirectWithToast } from "@/api/lib/redirect-with-toast";
-
-import * as profileService from "./profile.service";
 
 export type ProfileFormState = {
   errors?: Record<string, string[]>;
 };
+
+type ProfileMutationPayload = { success: boolean; errors: FieldErrorType[] | null };
+
+const UPDATE_PROFILE_MUTATION = /* GraphQL */ `
+  mutation UpdateProfile($name: String, $avatar: AvatarInput) {
+    updateProfile(name: $name, avatar: $avatar) {
+      success
+      errors {
+        field
+        messages
+      }
+    }
+  }
+`;
 
 export async function updateProfile(
   _prevState: ProfileFormState,
   formData: FormData,
 ): Promise<ProfileFormState> {
   const avatarFile = formData.get("avatar");
-  const userId = await getCurrentUserId();
+  let avatar: { base64: string; mimeType: string } | null = null;
 
-  const result = await profileService.updateProfile(userId, {
+  if (avatarFile instanceof File && avatarFile.size > 0) {
+    const buffer = Buffer.from(await avatarFile.arrayBuffer());
+    avatar = { base64: buffer.toString("base64"), mimeType: avatarFile.type };
+  }
+
+  const data = await executeGraphQL<{ updateProfile: ProfileMutationPayload }>(UPDATE_PROFILE_MUTATION, {
     name: formData.get("name"),
-    avatarFile: avatarFile instanceof File ? avatarFile : null,
+    avatar,
   });
 
-  if (!result.success) {
-    return { errors: result.errors };
+  if (!data.updateProfile.success) {
+    return { errors: fromFieldErrorList(data.updateProfile.errors) };
   }
 
   revalidatePath("/", "layout");

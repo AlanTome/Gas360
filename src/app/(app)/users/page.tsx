@@ -6,9 +6,10 @@ import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { NewUserButton } from "@/front/users/NewUserButton";
 import { UsersTable } from "@/front/users/UsersTable";
-import { getUsers } from "@/api/features/users/user.repository";
+import type { getRoles } from "@/api/features/permissions/permission.repository";
+import type { getUsers } from "@/api/features/users/user.repository";
+import { executeGraphQL } from "@/api/graphql/execute";
 import { getCurrentUserId } from "@/api/lib/current-user";
-import { getRoles } from "@/api/features/permissions/permission.repository";
 import { requirePermission } from "@/api/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
@@ -18,16 +19,46 @@ type UsersPageProps = {
   searchParams: Promise<{ page?: string; pageSize?: string; q?: string }>;
 };
 
+const USERS_PAGE_QUERY = /* GraphQL */ `
+  query UsersPageData($page: Int!, $pageSize: Int!, $search: String) {
+    users(page: $page, pageSize: $pageSize, search: $search) {
+      items {
+        id
+        name
+        email
+        roleId
+        roleName
+      }
+      totalCount
+    }
+    roles {
+      id
+      name
+      isSystem
+    }
+  }
+`;
+
+type UsersPageQueryResult = {
+  users: Awaited<ReturnType<typeof getUsers>>;
+  roles: Awaited<ReturnType<typeof getRoles>>;
+};
+
 export default async function UsersPage({ searchParams }: UsersPageProps) {
   await requirePermission("manage_users");
   const { page: pageParam, pageSize: pageSizeParam, q } = await searchParams;
   const page = parsePageParam(pageParam);
   const pageSize = parsePageSizeParam(pageSizeParam);
   const search = parseSearchParam(q);
-  const [{ items: users, totalCount }, currentUserId, roles] = await Promise.all([
-    getUsers(page, pageSize, search),
+  const [
+    {
+      users: { items: users, totalCount },
+      roles,
+    },
+    currentUserId,
+  ] = await Promise.all([
+    executeGraphQL<UsersPageQueryResult>(USERS_PAGE_QUERY, { page, pageSize, search: search ?? null }),
     getCurrentUserId(),
-    getRoles(),
   ]);
 
   return (

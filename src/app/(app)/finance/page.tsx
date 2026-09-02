@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { MonthlyTrendChart } from "@/front/finance/MonthlyTrendChart";
 import { MonthlyTrendTable } from "@/front/finance/MonthlyTrendTable";
 import { StatCard } from "@/front/finance/StatCard";
-import { getFinancialSummary, getMonthlySummaries } from "@/api/features/finance/finance.repository";
+import type { getFinancialSummary, getMonthlySummaries } from "@/api/features/finance/finance.repository";
+import { executeGraphQL } from "@/api/graphql/execute";
 import { requirePermission } from "@/api/lib/require-permission";
 import {
   formatMonthLabel,
@@ -24,16 +25,43 @@ type FinancePageProps = {
   searchParams: Promise<{ month?: string }>;
 };
 
+const FINANCE_PAGE_QUERY = /* GraphQL */ `
+  query FinancePageData($startDate: String!, $endDate: String!, $monthsCount: Int!, $referenceYear: Int!, $referenceMonth: Int!) {
+    financialSummary(startDate: $startDate, endDate: $endDate) {
+      revenue
+      cogs
+      grossProfit
+      expensesTotal
+      netProfit
+      cardFeesTotal
+      unknownCostItemsCount
+      unknownCostRevenue
+    }
+    monthlySummaries(monthsCount: $monthsCount, referenceYear: $referenceYear, referenceMonth: $referenceMonth) {
+      revenue
+      netProfit
+      year
+      month
+      label
+    }
+  }
+`;
+
+type FinancePageQueryResult = {
+  financialSummary: Awaited<ReturnType<typeof getFinancialSummary>>;
+  monthlySummaries: Awaited<ReturnType<typeof getMonthlySummaries>>;
+};
+
 export default async function FinancePage({ searchParams }: FinancePageProps) {
   await requirePermission("view_financial");
   const { month: monthParam } = await searchParams;
   const { year, month } = parseMonthParam(monthParam);
   const { start, end } = getMonthRange(year, month);
 
-  const [summary, trend] = await Promise.all([
-    getFinancialSummary(start, end),
-    getMonthlySummaries(TREND_MONTHS, year, month),
-  ]);
+  const { financialSummary: summary, monthlySummaries: trend } = await executeGraphQL<FinancePageQueryResult>(
+    FINANCE_PAGE_QUERY,
+    { startDate: start, endDate: end, monthsCount: TREND_MONTHS, referenceYear: year, referenceMonth: month },
+  );
 
   const previous = shiftMonth(year, month, -1);
   const next = shiftMonth(year, month, 1);

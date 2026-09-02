@@ -5,8 +5,9 @@ import { ConfirmActionButton } from "@/components/confirm-action-button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cancelSale } from "@/api/features/sales/sale.actions";
-import { getSaleById, getSaleItems, getSalePayment } from "@/api/features/sales/sale.repository";
-import { getCustomerById } from "@/api/features/customers/customer.repository";
+import type { getSaleById, getSaleItems, getSalePayment } from "@/api/features/sales/sale.repository";
+import type { getCustomerById } from "@/api/features/customers/customer.repository";
+import { executeGraphQL } from "@/api/graphql/execute";
 import { getCurrentPermissionKeys } from "@/api/lib/require-permission";
 import { formatCurrency } from "@/utils/format-currency";
 
@@ -14,21 +15,54 @@ type SaleDetailsPageProps = {
   params: Promise<{ id: string }>;
 };
 
+const SALE_DETAILS_QUERY = /* GraphQL */ `
+  query SaleDetails($id: Int!) {
+    sale(id: $id) {
+      id
+      status
+      totalAmount
+      soldAt
+      customer {
+        name
+        phone
+        address
+      }
+    }
+    saleItems(saleId: $id) {
+      id
+      productName
+      quantity
+      unitPrice
+    }
+    salePayment(saleId: $id) {
+      amount
+      feeAmount
+      paymentMethodName
+    }
+  }
+`;
+
+type SaleDetailsQueryResult = {
+  sale: (Awaited<ReturnType<typeof getSaleById>> & { customer: Awaited<ReturnType<typeof getCustomerById>> | null }) | null;
+  saleItems: Awaited<ReturnType<typeof getSaleItems>>;
+  salePayment: Awaited<ReturnType<typeof getSalePayment>> | null;
+};
+
 export default async function SaleDetailsPage({ params }: SaleDetailsPageProps) {
   const { id } = await params;
   const saleId = Number(id);
-  const sale = Number.isNaN(saleId) ? undefined : await getSaleById(saleId);
+  const [{ sale, saleItems: items, salePayment: payment }, permissionKeys] = Number.isNaN(saleId)
+    ? [{ sale: null, saleItems: [], salePayment: null }, await getCurrentPermissionKeys()]
+    : await Promise.all([
+        executeGraphQL<SaleDetailsQueryResult>(SALE_DETAILS_QUERY, { id: saleId }),
+        getCurrentPermissionKeys(),
+      ]);
 
   if (!sale) {
     notFound();
   }
 
-  const [items, payment, customer, permissionKeys] = await Promise.all([
-    getSaleItems(sale.id),
-    getSalePayment(sale.id),
-    sale.customerId ? getCustomerById(sale.customerId) : Promise.resolve(undefined),
-    getCurrentPermissionKeys(),
-  ]);
+  const customer = sale.customer;
   const canManageSensitive = permissionKeys.has("manage_sensitive");
 
   return (

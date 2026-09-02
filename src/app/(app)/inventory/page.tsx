@@ -6,8 +6,9 @@ import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { InventoryMovementsTable } from "@/front/inventory/InventoryMovementsTable";
 import { NewInventoryAdjustmentButton } from "@/front/inventory/NewInventoryAdjustmentButton";
-import { getInventoryMovements } from "@/api/features/inventory/inventory.repository";
-import { getActiveProducts } from "@/api/features/products/product.repository";
+import type { getInventoryMovements } from "@/api/features/inventory/inventory.repository";
+import type { getActiveProducts } from "@/api/features/products/product.repository";
+import { executeGraphQL } from "@/api/graphql/execute";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";
@@ -16,15 +17,50 @@ type InventoryPageProps = {
   searchParams: Promise<{ page?: string; pageSize?: string; q?: string }>;
 };
 
+const INVENTORY_PAGE_QUERY = /* GraphQL */ `
+  query InventoryPageData($page: Int!, $pageSize: Int!, $search: String) {
+    inventoryMovements(page: $page, pageSize: $pageSize, search: $search) {
+      items {
+        id
+        productName
+        type
+        quantity
+        reason
+        createdAt
+        userName
+      }
+      totalCount
+    }
+    activeProducts {
+      id
+      name
+      sku
+      unit
+      salePrice
+      costPrice
+      active
+    }
+  }
+`;
+
+type InventoryPageQueryResult = {
+  inventoryMovements: Awaited<ReturnType<typeof getInventoryMovements>>;
+  activeProducts: Awaited<ReturnType<typeof getActiveProducts>>;
+};
+
 export default async function InventoryPage({ searchParams }: InventoryPageProps) {
   const { page: pageParam, pageSize: pageSizeParam, q } = await searchParams;
   const page = parsePageParam(pageParam);
   const pageSize = parsePageSizeParam(pageSizeParam);
   const search = parseSearchParam(q);
-  const [{ items: movements, totalCount }, products] = await Promise.all([
-    getInventoryMovements(page, pageSize, search),
-    getActiveProducts(),
-  ]);
+  const {
+    inventoryMovements: { items: movements, totalCount },
+    activeProducts: products,
+  } = await executeGraphQL<InventoryPageQueryResult>(INVENTORY_PAGE_QUERY, {
+    page,
+    pageSize,
+    search: search ?? null,
+  });
 
   return (
     <div className="flex flex-col gap-6 p-8">

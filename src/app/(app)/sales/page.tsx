@@ -8,7 +8,8 @@ import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SalesTable } from "@/front/sales/SalesTable";
-import { getSales } from "@/api/features/sales/sale.repository";
+import type { getSales } from "@/api/features/sales/sale.repository";
+import { executeGraphQL } from "@/api/graphql/execute";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
 export const dynamic = "force-dynamic";
@@ -17,12 +18,34 @@ type SalesPageProps = {
   searchParams: Promise<{ page?: string; pageSize?: string; q?: string }>;
 };
 
+const SALES_QUERY = /* GraphQL */ `
+  query Sales($page: Int!, $pageSize: Int!, $search: String) {
+    sales(page: $page, pageSize: $pageSize, search: $search) {
+      items {
+        id
+        status
+        totalAmount
+        soldAt
+        paymentMethodName
+        customerName
+      }
+      totalCount
+    }
+  }
+`;
+
+type SalesQueryResult = {
+  sales: Awaited<ReturnType<typeof getSales>>;
+};
+
 export default async function SalesPage({ searchParams }: SalesPageProps) {
   const { page: pageParam, pageSize: pageSizeParam, q } = await searchParams;
   const page = parsePageParam(pageParam);
   const pageSize = parsePageSizeParam(pageSizeParam);
   const search = parseSearchParam(q);
-  const { items: sales, totalCount } = await getSales(page, pageSize, search);
+  const {
+    sales: { items: sales, totalCount },
+  } = await executeGraphQL<SalesQueryResult>(SALES_QUERY, { page, pageSize, search: search ?? null });
 
   return (
     <div className="flex flex-col gap-6 p-8">

@@ -6,7 +6,8 @@ import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { NewPaymentMethodButton } from "@/front/payments/NewPaymentMethodButton";
 import { PaymentMethodsTable } from "@/front/payments/PaymentMethodsTable";
-import { getPaymentMethods } from "@/api/features/payments/payment-method.repository";
+import type { getPaymentMethods } from "@/api/features/payments/payment-method.repository";
+import { executeGraphQL } from "@/api/graphql/execute";
 import { getCurrentPermissionKeys } from "@/api/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
@@ -16,13 +17,31 @@ type PaymentMethodsPageProps = {
   searchParams: Promise<{ page?: string; pageSize?: string; q?: string }>;
 };
 
+const PAYMENT_METHODS_QUERY = /* GraphQL */ `
+  query PaymentMethods($page: Int!, $pageSize: Int!, $search: String) {
+    paymentMethods(page: $page, pageSize: $pageSize, search: $search) {
+      items {
+        id
+        name
+        feePercentage
+        active
+      }
+      totalCount
+    }
+  }
+`;
+
+type PaymentMethodsQueryResult = {
+  paymentMethods: Awaited<ReturnType<typeof getPaymentMethods>>;
+};
+
 export default async function PaymentMethodsPage({ searchParams }: PaymentMethodsPageProps) {
   const { page: pageParam, pageSize: pageSizeParam, q } = await searchParams;
   const page = parsePageParam(pageParam);
   const pageSize = parsePageSizeParam(pageSizeParam);
   const search = parseSearchParam(q);
-  const [{ items: paymentMethods, totalCount }, permissionKeys] = await Promise.all([
-    getPaymentMethods(page, pageSize, search),
+  const [{ paymentMethods: { items: paymentMethods, totalCount } }, permissionKeys] = await Promise.all([
+    executeGraphQL<PaymentMethodsQueryResult>(PAYMENT_METHODS_QUERY, { page, pageSize, search: search ?? null }),
     getCurrentPermissionKeys(),
   ]);
   const canManageSensitive = permissionKeys.has("manage_sensitive");

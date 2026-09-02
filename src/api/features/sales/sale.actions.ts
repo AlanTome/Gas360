@@ -2,29 +2,49 @@
 
 import { revalidatePath } from "next/cache";
 
-import { getCurrentUserId } from "@/api/lib/current-user";
+import { executeGraphQL } from "@/api/graphql/execute";
+import { fromFieldErrorList, type FieldErrorType } from "@/api/graphql/field-errors";
 import { redirectWithToast } from "@/api/lib/redirect-with-toast";
-
-import * as saleService from "./sale.service";
 
 export type SaleFormState = {
   errors?: Record<string, string[]>;
 };
 
+type SaleMutationPayload = { success: boolean; errors: FieldErrorType[] | null };
+
+const CREATE_SALE_MUTATION = /* GraphQL */ `
+  mutation CreateSale($input: SaleInput!) {
+    createSale(input: $input) {
+      success
+      errors {
+        field
+        messages
+      }
+    }
+  }
+`;
+
+const CANCEL_SALE_MUTATION = /* GraphQL */ `
+  mutation CancelSale($id: Int!) {
+    cancelSale(id: $id)
+  }
+`;
+
 export async function createSale(
   _prevState: SaleFormState,
   formData: FormData,
 ): Promise<SaleFormState> {
-  const userId = await getCurrentUserId();
-  const result = await saleService.createSale(userId, {
-    soldAt: formData.get("soldAt"),
-    paymentMethodId: formData.get("paymentMethodId"),
-    customerId: formData.get("customerId"),
-    items: formData.get("items"),
+  const data = await executeGraphQL<{ createSale: SaleMutationPayload }>(CREATE_SALE_MUTATION, {
+    input: {
+      soldAt: formData.get("soldAt"),
+      paymentMethodId: formData.get("paymentMethodId"),
+      customerId: formData.get("customerId"),
+      items: formData.get("items"),
+    },
   });
 
-  if (!result.success) {
-    return { errors: result.errors };
+  if (!data.createSale.success) {
+    return { errors: fromFieldErrorList(data.createSale.errors) };
   }
 
   revalidatePath("/sales");
@@ -35,7 +55,7 @@ export async function createSale(
 }
 
 export async function cancelSale(id: number): Promise<void> {
-  await saleService.cancelSale(id);
+  await executeGraphQL(CANCEL_SALE_MUTATION, { id });
 
   revalidatePath("/sales");
   revalidatePath(`/sales/${id}`);

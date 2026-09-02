@@ -13,12 +13,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { StatCard } from "@/front/finance/StatCard";
-import { getFinancialSummary } from "@/api/features/finance/finance.repository";
-import {
+import type { getFinancialSummary } from "@/api/features/finance/finance.repository";
+import type {
   getExpensesInRange,
   getSalesByPaymentMethod,
   getSalesByProduct,
 } from "@/api/features/reports/reports.repository";
+import { executeGraphQL } from "@/api/graphql/execute";
 import { requirePermission } from "@/api/lib/require-permission";
 import { getCurrentMonthRange } from "@/utils/date-range";
 import { formatCurrency } from "@/utils/format-currency";
@@ -33,6 +34,47 @@ function formatDate(value: string) {
   return new Date(value).toLocaleDateString("pt-BR", { timeZone: "UTC" });
 }
 
+const REPORTS_PAGE_QUERY = /* GraphQL */ `
+  query ReportsPageData($start: String!, $end: String!) {
+    financialSummary(startDate: $start, endDate: $end) {
+      revenue
+      cogs
+      grossProfit
+      expensesTotal
+      netProfit
+      cardFeesTotal
+      unknownCostItemsCount
+      unknownCostRevenue
+    }
+    salesByProduct(startDate: $start, endDate: $end) {
+      productId
+      productName
+      quantity
+      revenue
+    }
+    salesByPaymentMethod(startDate: $start, endDate: $end) {
+      paymentMethodId
+      paymentMethodName
+      quantity
+      total
+    }
+    expensesInRange(startDate: $start, endDate: $end) {
+      id
+      description
+      amount
+      expenseDate
+      active
+    }
+  }
+`;
+
+type ReportsPageQueryResult = {
+  financialSummary: Awaited<ReturnType<typeof getFinancialSummary>>;
+  salesByProduct: Awaited<ReturnType<typeof getSalesByProduct>>;
+  salesByPaymentMethod: Awaited<ReturnType<typeof getSalesByPaymentMethod>>;
+  expensesInRange: Awaited<ReturnType<typeof getExpensesInRange>>;
+};
+
 export default async function ReportsPage({ searchParams }: ReportsPageProps) {
   await requirePermission("view_financial");
   const { start: startParam, end: endParam } = await searchParams;
@@ -40,12 +82,12 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
   const start = startParam || defaultRange.start;
   const end = endParam || defaultRange.end;
 
-  const [summary, salesByProduct, salesByPaymentMethod, periodExpenses] = await Promise.all([
-    getFinancialSummary(start, end),
-    getSalesByProduct(start, end),
-    getSalesByPaymentMethod(start, end),
-    getExpensesInRange(start, end),
-  ]);
+  const {
+    financialSummary: summary,
+    salesByProduct,
+    salesByPaymentMethod,
+    expensesInRange: periodExpenses,
+  } = await executeGraphQL<ReportsPageQueryResult>(REPORTS_PAGE_QUERY, { start, end });
 
   return (
     <div className="flex flex-col gap-8 p-8">

@@ -6,7 +6,8 @@ import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
 import { NewProductButton } from "@/front/products/NewProductButton";
 import { ProductsTable } from "@/front/products/ProductsTable";
-import { getProductsWithStock } from "@/api/features/products/product.repository";
+import type { getProductsWithStock } from "@/api/features/products/product.repository";
+import { executeGraphQL } from "@/api/graphql/execute";
 import { getCurrentPermissionKeys } from "@/api/lib/require-permission";
 import { getTotalPages, parsePageParam, parsePageSizeParam, parseSearchParam } from "@/utils/pagination";
 
@@ -16,13 +17,39 @@ type ProductsPageProps = {
   searchParams: Promise<{ page?: string; pageSize?: string; q?: string; new?: string }>;
 };
 
+const PRODUCTS_WITH_STOCK_QUERY = /* GraphQL */ `
+  query ProductsWithStock($page: Int!, $pageSize: Int!, $search: String) {
+    productsWithStock(page: $page, pageSize: $pageSize, search: $search) {
+      items {
+        id
+        name
+        sku
+        unit
+        salePrice
+        costPrice
+        active
+        stock
+      }
+      totalCount
+    }
+  }
+`;
+
+type ProductsWithStockQueryResult = {
+  productsWithStock: Awaited<ReturnType<typeof getProductsWithStock>>;
+};
+
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const { page: pageParam, pageSize: pageSizeParam, q, new: newParam } = await searchParams;
   const page = parsePageParam(pageParam);
   const pageSize = parsePageSizeParam(pageSizeParam);
   const search = parseSearchParam(q);
-  const [{ items: products, totalCount }, permissionKeys] = await Promise.all([
-    getProductsWithStock(page, pageSize, search),
+  const [{ productsWithStock: { items: products, totalCount } }, permissionKeys] = await Promise.all([
+    executeGraphQL<ProductsWithStockQueryResult>(PRODUCTS_WITH_STOCK_QUERY, {
+      page,
+      pageSize,
+      search: search ?? null,
+    }),
     getCurrentPermissionKeys(),
   ]);
   const canManageSensitive = permissionKeys.has("manage_sensitive");
