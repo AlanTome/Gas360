@@ -5,10 +5,22 @@ import { toFieldErrorList } from "@/api/graphql/field-errors";
 
 export const customerResolvers = {
   Query: {
-    customers: (_: unknown, args: { page: number; pageSize: number; search?: string | null }) =>
-      customerRepository.getCustomers(args.page, args.pageSize, args.search ?? undefined),
-    activeCustomers: () => customerRepository.getActiveCustomers(),
-    customer: (_: unknown, args: { id: number }) => customerRepository.getCustomerById(args.id) ?? null,
+    customers: (
+      _: unknown,
+      args: { page: number; pageSize: number; search?: string | null },
+      context: GraphQLContext,
+    ) => {
+      requireUserId(context);
+      return customerRepository.getCustomers(args.page, args.pageSize, args.search ?? undefined);
+    },
+    activeCustomers: (_: unknown, __: unknown, context: GraphQLContext) => {
+      requireUserId(context);
+      return customerRepository.getActiveCustomers();
+    },
+    customer: (_: unknown, args: { id: number }, context: GraphQLContext) => {
+      requireUserId(context);
+      return customerRepository.getCustomerById(args.id) ?? null;
+    },
   },
   Mutation: {
     createCustomer: async (_: unknown, args: { input: unknown }, context: GraphQLContext) => {

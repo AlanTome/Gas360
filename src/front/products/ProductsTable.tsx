@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -25,26 +24,34 @@ import {
 } from "@/components/ui/table";
 import { formatCurrency } from "@/utils/format-currency";
 
-import { setProductActive, updateProduct } from "@/api/features/products/product.actions";
+import { setProductActive, updateProduct } from "./product.client";
 import { ProductForm } from "./ProductForm";
-import type { getProductsWithStock } from "@/api/features/products/product.repository";
 
-type ProductsTableProduct = Awaited<ReturnType<typeof getProductsWithStock>>["items"][number];
+export type ProductsTableProduct = {
+  id: number;
+  name: string;
+  sku: string | null;
+  unit: string;
+  salePrice: string;
+  costPrice: string | null;
+  active: boolean;
+  stock: number;
+};
 
 type ProductsTableProps = {
   products: ProductsTableProduct[];
   search?: string;
   canManageSensitive: boolean;
+  refetch?: () => void;
 };
 
-export function ProductsTable({ products, search, canManageSensitive }: ProductsTableProps) {
-  const router = useRouter();
+export function ProductsTable({ products, search, canManageSensitive, refetch }: ProductsTableProps) {
   const [editingProduct, setEditingProduct] = useState<ProductsTableProduct | null>(null);
 
   function handleSuccess() {
     setEditingProduct(null);
     toast.success("Produto atualizado com sucesso!");
-    router.refresh();
+    refetch?.();
   }
 
   if (products.length === 0) {
@@ -94,7 +101,10 @@ export function ProductsTable({ products, search, canManageSensitive }: Products
                     </Button>
                     {product.active ? (
                       <ConfirmActionButton
-                        action={setProductActive.bind(null, product.id, false, product.name)}
+                        action={async () => {
+                          await setProductActive(product.id, false, product.name);
+                          refetch?.();
+                        }}
                         label="Inativar"
                         title={`Inativar ${product.name}?`}
                         description="O produto deixa de aparecer para venda, compra e ajuste de estoque. Você pode reativar quando quiser."
@@ -103,7 +113,10 @@ export function ProductsTable({ products, search, canManageSensitive }: Products
                       />
                     ) : (
                       <ActionButton
-                        action={setProductActive.bind(null, product.id, true, product.name)}
+                        action={async () => {
+                          await setProductActive(product.id, true, product.name);
+                          refetch?.();
+                        }}
                         label="Ativar"
                         successMessage="Produto ativado."
                       />

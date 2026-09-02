@@ -1,9 +1,7 @@
-"use server";
+"use client";
 
-import { revalidatePath } from "next/cache";
-
-import { executeGraphQL } from "@/api/graphql/execute";
-import { fromFieldErrorList, type FieldErrorType } from "@/api/graphql/field-errors";
+import { fetchGraphQL } from "@/front/lib/graphql-client";
+import { fromFieldErrorList, type FieldErrorType } from "@/front/lib/field-errors";
 
 export type UserFormState = {
   errors?: Record<string, string[]>;
@@ -40,7 +38,7 @@ export async function createUser(
   _prevState: UserFormState,
   formData: FormData,
 ): Promise<UserFormState> {
-  const data = await executeGraphQL<{ createUser: UserMutationPayload }>(CREATE_USER_MUTATION, {
+  const data = await fetchGraphQL<{ createUser: UserMutationPayload }>(CREATE_USER_MUTATION, {
     input: {
       name: formData.get("name"),
       email: formData.get("email"),
@@ -53,7 +51,6 @@ export async function createUser(
     return { errors: fromFieldErrorList(data.createUser.errors) };
   }
 
-  revalidatePath("/users");
   return { success: true };
 }
 
@@ -62,7 +59,7 @@ export async function updateUser(
   _prevState: UserFormState,
   formData: FormData,
 ): Promise<UserFormState> {
-  const data = await executeGraphQL<{ updateUser: UserMutationPayload }>(UPDATE_USER_MUTATION, {
+  const data = await fetchGraphQL<{ updateUser: UserMutationPayload }>(UPDATE_USER_MUTATION, {
     id,
     input: {
       name: formData.get("name"),
@@ -76,6 +73,5 @@ export async function updateUser(
     return { errors: fromFieldErrorList(data.updateUser.errors) };
   }
 
-  revalidatePath("/users");
   return { success: true };
 }

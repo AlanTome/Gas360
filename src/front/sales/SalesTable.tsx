@@ -5,10 +5,17 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCurrency } from "@/utils/format-currency";
 
-import type { getSales } from "@/api/features/sales/sale.repository";
+export type SalesTableRow = {
+  id: number;
+  status: string;
+  totalAmount: string;
+  soldAt: string;
+  paymentMethodName: string | null;
+  customerName: string | null;
+};
 
 type SalesTableProps = {
-  sales: Awaited<ReturnType<typeof getSales>>["items"];
+  sales: SalesTableRow[];
   search?: string;
 };
 

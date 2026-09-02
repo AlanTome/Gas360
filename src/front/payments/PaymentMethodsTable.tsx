@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -24,26 +23,35 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import { setPaymentMethodActive, updatePaymentMethod } from "@/api/features/payments/payment-method.actions";
+import { setPaymentMethodActive, updatePaymentMethod } from "./payment-method.client";
 import { PaymentMethodForm } from "./PaymentMethodForm";
-import type { getPaymentMethods } from "@/api/features/payments/payment-method.repository";
 
-type PaymentMethodsTableMethod = Awaited<ReturnType<typeof getPaymentMethods>>["items"][number];
+export type PaymentMethodsTableMethod = {
+  id: number;
+  name: string;
+  feePercentage: string;
+  active: boolean;
+};
 
 type PaymentMethodsTableProps = {
   paymentMethods: PaymentMethodsTableMethod[];
   canManageSensitive: boolean;
   search?: string;
+  refetch?: () => void;
 };
 
-export function PaymentMethodsTable({ paymentMethods, canManageSensitive, search }: PaymentMethodsTableProps) {
-  const router = useRouter();
+export function PaymentMethodsTable({
+  paymentMethods,
+  canManageSensitive,
+  search,
+  refetch,
+}: PaymentMethodsTableProps) {
   const [editingMethod, setEditingMethod] = useState<PaymentMethodsTableMethod | null>(null);
 
   function handleSuccess() {
     setEditingMethod(null);
     toast.success("Forma de pagamento atualizada com sucesso!");
-    router.refresh();
+    refetch?.();
   }
 
   if (paymentMethods.length === 0) {
@@ -85,7 +93,10 @@ export function PaymentMethodsTable({ paymentMethods, canManageSensitive, search
                     </Button>
                     {method.active ? (
                       <ConfirmActionButton
-                        action={setPaymentMethodActive.bind(null, method.id, false, method.name)}
+                        action={async () => {
+                          await setPaymentMethodActive(method.id, false, method.name);
+                          refetch?.();
+                        }}
                         label="Inativar"
                         title={`Inativar ${method.name}?`}
                         description="A forma de pagamento deixa de aparecer para seleção em novas vendas. Você pode reativar quando quiser."
@@ -94,7 +105,10 @@ export function PaymentMethodsTable({ paymentMethods, canManageSensitive, search
                       />
                     ) : (
                       <ActionButton
-                        action={setPaymentMethodActive.bind(null, method.id, true, method.name)}
+                        action={async () => {
+                          await setPaymentMethodActive(method.id, true, method.name);
+                          refetch?.();
+                        }}
                         label="Ativar"
                         successMessage="Forma de pagamento ativada."
                       />

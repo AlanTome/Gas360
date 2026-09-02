@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -14,17 +13,20 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-import { createPaymentMethod } from "@/api/features/payments/payment-method.actions";
+import { createPaymentMethod } from "./payment-method.client";
 import { PaymentMethodForm } from "./PaymentMethodForm";
 
-export function NewPaymentMethodButton() {
-  const router = useRouter();
+type NewPaymentMethodButtonProps = {
+  onCreated?: () => void;
+};
+
+export function NewPaymentMethodButton({ onCreated }: NewPaymentMethodButtonProps = {}) {
   const [open, setOpen] = useState(false);
 
   function handleSuccess() {
     setOpen(false);
     toast.success("Forma de pagamento cadastrada com sucesso!");
-    router.refresh();
+    onCreated?.();
   }
 
   return (

@@ -1,13 +1,11 @@
-"use server";
+"use client";
 
-import { revalidatePath } from "next/cache";
-
-import { executeGraphQL } from "@/api/graphql/execute";
-import { fromFieldErrorList, type FieldErrorType } from "@/api/graphql/field-errors";
-import { redirectWithToast } from "@/api/lib/redirect-with-toast";
+import { fetchGraphQL } from "@/front/lib/graphql-client";
+import { fromFieldErrorList, type FieldErrorType } from "@/front/lib/field-errors";
 
 export type PurchaseFormState = {
   errors?: Record<string, string[]>;
+  success?: boolean;
 };
 
 type PurchaseMutationPayload = {
@@ -33,7 +31,7 @@ export async function createPurchase(
   _prevState: PurchaseFormState,
   formData: FormData,
 ): Promise<PurchaseFormState> {
-  const data = await executeGraphQL<{ createPurchase: PurchaseMutationPayload }>(CREATE_PURCHASE_MUTATION, {
+  const data = await fetchGraphQL<{ createPurchase: PurchaseMutationPayload }>(CREATE_PURCHASE_MUTATION, {
     input: {
       supplierName: formData.get("supplierName"),
       purchasedAt: formData.get("purchasedAt"),
@@ -45,8 +43,5 @@ export async function createPurchase(
     return { errors: fromFieldErrorList(data.createPurchase.errors) };
   }
 
-  revalidatePath("/purchases");
-  revalidatePath("/products");
-  revalidatePath("/inventory");
-  redirectWithToast("/purchases", "Compra registrada com sucesso!");
+  return { success: true };
 }

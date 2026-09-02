@@ -5,13 +5,30 @@ import { toFieldErrorList } from "@/api/graphql/field-errors";
 
 export const productResolvers = {
   Query: {
-    products: () => productRepository.getProducts(),
-    activeProducts: () => productRepository.getActiveProducts(),
-    productsWithStock: (_: unknown, args: { page: number; pageSize: number; search?: string | null }) =>
-      productRepository.getProductsWithStock(args.page, args.pageSize, args.search ?? undefined),
-    product: (_: unknown, args: { id: number }) => productRepository.getProductById(args.id) ?? null,
-    lowStockProducts: (_: unknown, args: { threshold: number }) =>
-      productRepository.getLowStockProducts(args.threshold),
+    products: (_: unknown, __: unknown, context: GraphQLContext) => {
+      requireUserId(context);
+      return productRepository.getProducts();
+    },
+    activeProducts: (_: unknown, __: unknown, context: GraphQLContext) => {
+      requireUserId(context);
+      return productRepository.getActiveProducts();
+    },
+    productsWithStock: (
+      _: unknown,
+      args: { page: number; pageSize: number; search?: string | null },
+      context: GraphQLContext,
+    ) => {
+      requireUserId(context);
+      return productRepository.getProductsWithStock(args.page, args.pageSize, args.search ?? undefined);
+    },
+    product: (_: unknown, args: { id: number }, context: GraphQLContext) => {
+      requireUserId(context);
+      return productRepository.getProductById(args.id) ?? null;
+    },
+    lowStockProducts: (_: unknown, args: { threshold: number }, context: GraphQLContext) => {
+      requireUserId(context);
+      return productRepository.getLowStockProducts(args.threshold);
+    },
   },
   Mutation: {
     createProduct: async (_: unknown, args: { input: unknown }, context: GraphQLContext) => {

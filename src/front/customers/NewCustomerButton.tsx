@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, type ReactElement } from "react";
 import { toast } from "sonner";
 
@@ -15,21 +14,21 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-import { createCustomer } from "@/api/features/customers/customer.actions";
+import { createCustomer } from "./customer.client";
 
 type NewCustomerButtonProps = {
   defaultOpen?: boolean;
   trigger?: ReactElement;
+  onCreated?: () => void;
 };
 
-export function NewCustomerButton({ defaultOpen = false, trigger }: NewCustomerButtonProps) {
-  const router = useRouter();
+export function NewCustomerButton({ defaultOpen = false, trigger, onCreated }: NewCustomerButtonProps) {
   const [open, setOpen] = useState(defaultOpen);
 
   function handleSuccess() {
     setOpen(false);
     toast.success("Cliente cadastrado com sucesso!");
-    router.refresh();
+    onCreated?.();
   }
 
   return (

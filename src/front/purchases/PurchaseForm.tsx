@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -18,8 +19,13 @@ import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 import { formatCurrency } from "@/utils/format-currency";
 import { todayDateInputValue } from "@/utils/today-date-input-value";
 
-import { createPurchase, type PurchaseFormState } from "@/api/features/purchases/purchase.actions";
-import type { PurchaseFormItem } from "@/api/features/purchases/purchase.schema";
+import { createPurchase, type PurchaseFormState } from "./purchase.client";
+
+type PurchaseFormItem = {
+  productId: number;
+  quantity: number;
+  unitCost: number;
+};
 
 type PurchaseFormProduct = {
   id: number;
@@ -35,12 +41,20 @@ type PurchaseFormItemWithName = PurchaseFormItem & { productName: string };
 const initialState: PurchaseFormState = {};
 
 export function PurchaseForm({ products }: PurchaseFormProps) {
+  const router = useRouter();
   const [state, formAction, isPending] = useActionState(createPurchase, initialState);
   useFormErrorToast(state.errors);
   const [items, setItems] = useState<PurchaseFormItemWithName[]>([]);
   const [productId, setProductId] = useState("");
   const [quantity, setQuantity] = useState("");
   const [unitCost, setUnitCost] = useState("");
+
+  useEffect(() => {
+    if (state.success) {
+      router.push(`/purchases?toast=${encodeURIComponent("Compra registrada com sucesso!")}`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   const total = items.reduce((sum, item) => sum + item.quantity * item.unitCost, 0);
 

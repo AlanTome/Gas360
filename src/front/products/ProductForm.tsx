@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 
-import type { ProductFormState } from "@/api/features/products/product.actions";
+import type { ProductFormState } from "./product.client";
 
 type ProductFormProduct = {
   name: string;

@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 
-import type { PaymentMethodFormState } from "@/api/features/payments/payment-method.actions";
+import type { PaymentMethodFormState } from "./payment-method.client";
 
 type PaymentMethodFormValues = {
   name: string;

@@ -8,8 +8,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import type { getInventoryMovements } from "@/api/features/inventory/inventory.repository";
-
 const movementTypeLabels: Record<string, string> = {
   purchase: "Compra",
   sale: "Venda",
@@ -17,8 +15,18 @@ const movementTypeLabels: Record<string, string> = {
   return: "Devolução",
 };
 
+export type InventoryMovementRow = {
+  id: number;
+  productName: string;
+  type: string;
+  quantity: number;
+  reason: string | null;
+  createdAt: string;
+  userName: string;
+};
+
 type InventoryMovementsTableProps = {
-  movements: Awaited<ReturnType<typeof getInventoryMovements>>["items"];
+  movements: InventoryMovementRow[];
   search?: string;
 };
 

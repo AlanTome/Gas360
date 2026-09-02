@@ -1,14 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 
-import { updateProfile, type ProfileFormState } from "@/api/features/profile/profile.actions";
+import { updateProfile, type ProfileFormState } from "./profile.client";
 
 const initialState: ProfileFormState = {};
 
@@ -19,10 +20,18 @@ type ProfileFormProps = {
 };
 
 export function ProfileForm({ userId, name, hasAvatar }: ProfileFormProps) {
+  const router = useRouter();
   const [state, formAction, isPending] = useActionState(updateProfile, initialState);
   useFormErrorToast(state.errors);
   const [preview, setPreview] = useState<string | null>(null);
   const [cacheBust] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (state.success) {
+      router.push(`/profile?toast=${encodeURIComponent("Perfil atualizado com sucesso!")}`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   function handleAvatarChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];

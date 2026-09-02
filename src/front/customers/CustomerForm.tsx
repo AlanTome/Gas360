@@ -9,7 +9,7 @@ import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 import { formatCpf } from "@/utils/format-cpf";
 import { formatPhone } from "@/utils/format-phone";
 
-import type { CustomerFormState } from "@/api/features/customers/customer.actions";
+import type { CustomerFormState } from "./customer.client";
 
 type CustomerFormValues = {
   name: string;

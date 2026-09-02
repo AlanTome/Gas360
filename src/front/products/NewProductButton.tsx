@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -14,21 +13,21 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-import { createProduct } from "@/api/features/products/product.actions";
+import { createProduct } from "./product.client";
 import { ProductForm } from "./ProductForm";
 
 type NewProductButtonProps = {
   defaultOpen?: boolean;
+  onCreated?: () => void;
 };
 
-export function NewProductButton({ defaultOpen = false }: NewProductButtonProps) {
-  const router = useRouter();
+export function NewProductButton({ defaultOpen = false, onCreated }: NewProductButtonProps) {
   const [open, setOpen] = useState(defaultOpen);
 
   function handleSuccess() {
     setOpen(false);
     toast.success("Produto cadastrado com sucesso!");
-    router.refresh();
+    onCreated?.();
   }
 
   return (

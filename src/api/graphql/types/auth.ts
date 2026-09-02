@@ -7,7 +7,7 @@ export const authTypeDefs = /* GraphQL */ `
   }
 
   extend type Mutation {
-    login(email: String, password: String): LoginPayload!
+    login(email: String, password: String, remember: Boolean): LoginPayload!
     logout: Boolean!
   }
 `;

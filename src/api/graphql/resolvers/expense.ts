@@ -5,9 +5,18 @@ import { toFieldErrorList } from "@/api/graphql/field-errors";
 
 export const expenseResolvers = {
   Query: {
-    expenses: (_: unknown, args: { page: number; pageSize: number; search?: string | null }) =>
-      expenseRepository.getExpenses(args.page, args.pageSize, args.search ?? undefined),
-    expense: (_: unknown, args: { id: number }) => expenseRepository.getExpenseById(args.id) ?? null,
+    expenses: (
+      _: unknown,
+      args: { page: number; pageSize: number; search?: string | null },
+      context: GraphQLContext,
+    ) => {
+      requireUserId(context);
+      return expenseRepository.getExpenses(args.page, args.pageSize, args.search ?? undefined);
+    },
+    expense: (_: unknown, args: { id: number }, context: GraphQLContext) => {
+      requireUserId(context);
+      return expenseRepository.getExpenseById(args.id) ?? null;
+    },
   },
   Mutation: {
     createExpense: async (_: unknown, args: { input: unknown }, context: GraphQLContext) => {

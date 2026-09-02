@@ -9,10 +9,19 @@ import {
 } from "@/components/ui/table";
 
 import { AUDIT_ACTION_LABELS, AUDIT_ENTITY_LABELS } from "./labels";
-import type { getAuditLogs } from "@/api/features/audit/audit.repository";
+
+export type AuditLogRow = {
+  id: number;
+  action: string;
+  entityType: string;
+  entityId: number | null;
+  description: string;
+  createdAt: string;
+  userName: string;
+};
 
 type AuditLogTableProps = {
-  logs: Awaited<ReturnType<typeof getAuditLogs>>["items"];
+  logs: AuditLogRow[];
   search?: string;
 };
 
@@ -24,7 +33,7 @@ const ACTION_BADGE_VARIANT: Record<string, "default" | "secondary" | "destructiv
   cancel: "destructive",
 };
 
-function formatDateTime(value: Date) {
+function formatDateTime(value: string) {
   return new Date(value).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 }
 

@@ -5,11 +5,22 @@ import { toFieldErrorList } from "@/api/graphql/field-errors";
 
 export const paymentMethodResolvers = {
   Query: {
-    paymentMethods: (_: unknown, args: { page: number; pageSize: number; search?: string | null }) =>
-      paymentMethodRepository.getPaymentMethods(args.page, args.pageSize, args.search ?? undefined),
-    activePaymentMethods: () => paymentMethodRepository.getActivePaymentMethods(),
-    paymentMethod: (_: unknown, args: { id: number }) =>
-      paymentMethodRepository.getPaymentMethodById(args.id) ?? null,
+    paymentMethods: (
+      _: unknown,
+      args: { page: number; pageSize: number; search?: string | null },
+      context: GraphQLContext,
+    ) => {
+      requireUserId(context);
+      return paymentMethodRepository.getPaymentMethods(args.page, args.pageSize, args.search ?? undefined);
+    },
+    activePaymentMethods: (_: unknown, __: unknown, context: GraphQLContext) => {
+      requireUserId(context);
+      return paymentMethodRepository.getActivePaymentMethods();
+    },
+    paymentMethod: (_: unknown, args: { id: number }, context: GraphQLContext) => {
+      requireUserId(context);
+      return paymentMethodRepository.getPaymentMethodById(args.id) ?? null;
+    },
   },
   Mutation: {
     createPaymentMethod: async (_: unknown, args: { input: unknown }, context: GraphQLContext) => {

@@ -5,7 +5,13 @@ import { toFieldErrorList } from "@/api/graphql/field-errors";
 
 export const profileResolvers = {
   Query: {
-    profile: async (_: unknown, args: { userId: number }) => {
+    // Só o próprio usuário pode ver seu perfil (não existe motivo pra
+    // ninguém consultar o perfil de outra pessoa por aqui).
+    profile: async (_: unknown, args: { userId: number }, context: GraphQLContext) => {
+      const currentUserId = requireUserId(context);
+      if (currentUserId !== args.userId) {
+        throw new Error("Você não tem permissão para acessar isso.");
+      }
       const profile = await profileRepository.getProfileByUserId(args.userId);
       return profile ? { ...profile, hasAvatar: profile.hasAvatar !== null } : null;
     },

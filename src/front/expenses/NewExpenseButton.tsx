@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -14,21 +13,21 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-import { createExpense } from "@/api/features/expenses/expense.actions";
+import { createExpense } from "./expense.client";
 import { ExpenseForm } from "./ExpenseForm";
 
 type NewExpenseButtonProps = {
   defaultOpen?: boolean;
+  onCreated?: () => void;
 };
 
-export function NewExpenseButton({ defaultOpen = false }: NewExpenseButtonProps) {
-  const router = useRouter();
+export function NewExpenseButton({ defaultOpen = false, onCreated }: NewExpenseButtonProps) {
   const [open, setOpen] = useState(defaultOpen);
 
   function handleSuccess() {
     setOpen(false);
     toast.success("Despesa cadastrada com sucesso!");
-    router.refresh();
+    onCreated?.();
   }
 
   return (

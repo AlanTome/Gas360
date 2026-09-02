@@ -4,10 +4,16 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCurrency } from "@/utils/format-currency";
 
-import type { getPurchases } from "@/api/features/purchases/purchase.repository";
+export type PurchasesTableRow = {
+  id: number;
+  supplierName: string;
+  purchasedAt: string;
+  totalCost: string;
+  itemCount: number;
+};
 
 type PurchasesTableProps = {
-  purchases: Awaited<ReturnType<typeof getPurchases>>["items"];
+  purchases: PurchasesTableRow[];
   search?: string;
 };
 

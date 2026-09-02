@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -22,11 +21,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import { updateUser } from "@/api/features/users/user.actions";
+import { updateUser } from "./user.client";
 import { UserForm } from "./UserForm";
-import type { getUsers } from "@/api/features/users/user.repository";
 
-type UsersTableUser = Awaited<ReturnType<typeof getUsers>>["items"][number];
+export type UsersTableUser = {
+  id: number;
+  name: string;
+  email: string;
+  roleId: number;
+  roleName: string;
+};
 
 type UsersTableRole = {
   id: number;
@@ -38,16 +42,16 @@ type UsersTableProps = {
   currentUserId: number;
   search?: string;
   roles: UsersTableRole[];
+  refetch?: () => void;
 };
 
-export function UsersTable({ users, currentUserId, search, roles }: UsersTableProps) {
-  const router = useRouter();
+export function UsersTable({ users, currentUserId, search, roles, refetch }: UsersTableProps) {
   const [editingUser, setEditingUser] = useState<UsersTableUser | null>(null);
 
   function handleSuccess() {
     setEditingUser(null);
     toast.success("Usuário atualizado com sucesso!");
-    router.refresh();
+    refetch?.();
   }
 
   if (users.length === 0) {

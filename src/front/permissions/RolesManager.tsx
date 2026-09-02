@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
+import { useActionState, useEffect, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 import type { PermissionKey } from "@/api/lib/permissions";
 
-import { createRole, deleteRole, setRolePermission, type RoleFormState } from "@/api/features/permissions/permission.actions";
+import { createRole, deleteRole, setRolePermission, type RoleFormState } from "./permission.client";
 
 type Role = {
   id: number;
@@ -30,11 +30,20 @@ type Permission = {
 type RolesManagerProps = {
   roles: Role[];
   allPermissions: Permission[];
+  refetch: () => void;
 };
 
 const initialState: RoleFormState = {};
 
-function RoleCard({ role, allPermissions }: { role: Role; allPermissions: Permission[] }) {
+function RoleCard({
+  role,
+  allPermissions,
+  refetch,
+}: {
+  role: Role;
+  allPermissions: Permission[];
+  refetch: () => void;
+}) {
   const [isPending, startTransition] = useTransition();
   const isAdminRole = role.isSystem && role.name === "Administrador";
 
@@ -43,6 +52,7 @@ function RoleCard({ role, allPermissions }: { role: Role; allPermissions: Permis
       try {
         await setRolePermission(role.id, permission.id, checked);
         toast.success("Permissões atualizadas.");
+        refetch();
       } catch (error) {
         toast.error(error instanceof Error ? error.message : "Não foi possível atualizar.");
       }
@@ -54,6 +64,7 @@ function RoleCard({ role, allPermissions }: { role: Role; allPermissions: Permis
       try {
         await deleteRole(role.id);
         toast.success("Papel excluído.");
+        refetch();
       } catch (error) {
         toast.error(error instanceof Error ? error.message : "Não foi possível excluir.");
       }
@@ -98,9 +109,16 @@ function RoleCard({ role, allPermissions }: { role: Role; allPermissions: Permis
   );
 }
 
-function CreateRoleForm() {
+function CreateRoleForm({ refetch }: { refetch: () => void }) {
   const [state, formAction, isPending] = useActionState(createRole, initialState);
   useFormErrorToast(state.errors);
+
+  useEffect(() => {
+    if (state.success) {
+      refetch();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   return (
     <form action={formAction} className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm">
@@ -121,13 +139,13 @@ function CreateRoleForm() {
   );
 }
 
-export function RolesManager({ roles, allPermissions }: RolesManagerProps) {
+export function RolesManager({ roles, allPermissions, refetch }: RolesManagerProps) {
   return (
     <div className="flex flex-col gap-4">
       {roles.map((role) => (
-        <RoleCard key={role.id} role={role} allPermissions={allPermissions} />
+        <RoleCard key={role.id} role={role} allPermissions={allPermissions} refetch={refetch} />
       ))}
-      <CreateRoleForm />
+      <CreateRoleForm refetch={refetch} />
     </div>
   );
 }

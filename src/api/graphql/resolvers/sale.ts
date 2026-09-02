@@ -12,12 +12,30 @@ export const saleResolvers = {
       parent.customerId ? customerRepository.getCustomerById(parent.customerId) : null,
   },
   Query: {
-    sales: (_: unknown, args: { page: number; pageSize: number; search?: string | null }) =>
-      saleRepository.getSales(args.page, args.pageSize, args.search ?? undefined),
-    recentSales: (_: unknown, args: { limit: number }) => saleRepository.getRecentSales(args.limit),
-    sale: (_: unknown, args: { id: number }) => saleRepository.getSaleById(args.id) ?? null,
-    saleItems: (_: unknown, args: { saleId: number }) => saleRepository.getSaleItems(args.saleId),
-    salePayment: (_: unknown, args: { saleId: number }) => saleRepository.getSalePayment(args.saleId) ?? null,
+    sales: (
+      _: unknown,
+      args: { page: number; pageSize: number; search?: string | null },
+      context: GraphQLContext,
+    ) => {
+      requireUserId(context);
+      return saleRepository.getSales(args.page, args.pageSize, args.search ?? undefined);
+    },
+    recentSales: (_: unknown, args: { limit: number }, context: GraphQLContext) => {
+      requireUserId(context);
+      return saleRepository.getRecentSales(args.limit);
+    },
+    sale: (_: unknown, args: { id: number }, context: GraphQLContext) => {
+      requireUserId(context);
+      return saleRepository.getSaleById(args.id) ?? null;
+    },
+    saleItems: (_: unknown, args: { saleId: number }, context: GraphQLContext) => {
+      requireUserId(context);
+      return saleRepository.getSaleItems(args.saleId);
+    },
+    salePayment: (_: unknown, args: { saleId: number }, context: GraphQLContext) => {
+      requireUserId(context);
+      return saleRepository.getSalePayment(args.saleId) ?? null;
+    },
   },
   Mutation: {
     createSale: async (_: unknown, args: { input: unknown }, context: GraphQLContext) => {

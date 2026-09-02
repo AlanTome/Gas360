@@ -1,7 +1,8 @@
 "use client";
 
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -9,14 +10,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFormErrorToast } from "@/hooks/use-form-error-toast";
 
-import { login, type LoginFormState } from "@/api/features/auth/auth.actions";
+import { login, type LoginFormState } from "./auth.client";
 
 const initialState: LoginFormState = {};
 
 export function LoginForm() {
+  const router = useRouter();
   const [state, formAction, isPending] = useActionState(login, initialState);
   useFormErrorToast(state.errors, "Não foi possível entrar. Verifique os dados informados.");
   const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    if (state.success) {
+      router.push("/");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   return (
     <form action={formAction} className="flex w-full flex-col gap-4">

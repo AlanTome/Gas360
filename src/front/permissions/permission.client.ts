@@ -1,12 +1,11 @@
-"use server";
+"use client";
 
-import { revalidatePath } from "next/cache";
-
-import { executeGraphQL } from "@/api/graphql/execute";
-import { fromFieldErrorList, type FieldErrorType } from "@/api/graphql/field-errors";
+import { fetchGraphQL } from "@/front/lib/graphql-client";
+import { fromFieldErrorList, type FieldErrorType } from "@/front/lib/field-errors";
 
 export type RoleFormState = {
   errors?: Record<string, string[]>;
+  success?: boolean;
 };
 
 type RoleMutationPayload = { success: boolean; errors: FieldErrorType[] | null };
@@ -40,7 +39,7 @@ export async function createRole(
   formData: FormData,
 ): Promise<RoleFormState> {
   const nameValue = formData.get("name");
-  const data = await executeGraphQL<{ createRole: RoleMutationPayload }>(CREATE_ROLE_MUTATION, {
+  const data = await fetchGraphQL<{ createRole: RoleMutationPayload }>(CREATE_ROLE_MUTATION, {
     name: typeof nameValue === "string" ? nameValue : "",
   });
 
@@ -48,13 +47,11 @@ export async function createRole(
     return { errors: fromFieldErrorList(data.createRole.errors) };
   }
 
-  revalidatePath("/permissions");
-  return {};
+  return { success: true };
 }
 
 export async function deleteRole(roleId: number): Promise<void> {
-  await executeGraphQL(DELETE_ROLE_MUTATION, { roleId });
-  revalidatePath("/permissions");
+  await fetchGraphQL(DELETE_ROLE_MUTATION, { roleId });
 }
 
 export async function setRolePermission(
@@ -62,7 +59,5 @@ export async function setRolePermission(
   permissionId: number,
   enabled: boolean,
 ): Promise<void> {
-  await executeGraphQL(SET_ROLE_PERMISSION_MUTATION, { roleId, permissionId, enabled });
-  revalidatePath("/permissions");
-  revalidatePath("/", "layout");
+  await fetchGraphQL(SET_ROLE_PERMISSION_MUTATION, { roleId, permissionId, enabled });
 }

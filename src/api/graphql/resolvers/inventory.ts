@@ -5,8 +5,14 @@ import { toFieldErrorList } from "@/api/graphql/field-errors";
 
 export const inventoryResolvers = {
   Query: {
-    inventoryMovements: (_: unknown, args: { page: number; pageSize: number; search?: string | null }) =>
-      inventoryRepository.getInventoryMovements(args.page, args.pageSize, args.search ?? undefined),
+    inventoryMovements: (
+      _: unknown,
+      args: { page: number; pageSize: number; search?: string | null },
+      context: GraphQLContext,
+    ) => {
+      requireUserId(context);
+      return inventoryRepository.getInventoryMovements(args.page, args.pageSize, args.search ?? undefined);
+    },
   },
   Mutation: {
     createInventoryAdjustment: async (_: unknown, args: { input: unknown }, context: GraphQLContext) => {

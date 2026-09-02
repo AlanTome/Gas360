@@ -1,9 +1,7 @@
-"use server";
+"use client";
 
-import { revalidatePath } from "next/cache";
-
-import { executeGraphQL } from "@/api/graphql/execute";
-import { fromFieldErrorList, type FieldErrorType } from "@/api/graphql/field-errors";
+import { fetchGraphQL } from "@/front/lib/graphql-client";
+import { fromFieldErrorList, type FieldErrorType } from "@/front/lib/field-errors";
 
 export type InventoryAdjustmentFormState = {
   errors?: Record<string, string[]>;
@@ -28,7 +26,7 @@ export async function createInventoryAdjustment(
   _prevState: InventoryAdjustmentFormState,
   formData: FormData,
 ): Promise<InventoryAdjustmentFormState> {
-  const data = await executeGraphQL<{ createInventoryAdjustment: InventoryAdjustmentMutationPayload }>(
+  const data = await fetchGraphQL<{ createInventoryAdjustment: InventoryAdjustmentMutationPayload }>(
     CREATE_INVENTORY_ADJUSTMENT_MUTATION,
     {
       input: {
@@ -44,7 +42,5 @@ export async function createInventoryAdjustment(
     return { errors: fromFieldErrorList(data.createInventoryAdjustment.errors) };
   }
 
-  revalidatePath("/inventory");
-  revalidatePath("/products");
   return { success: true };
 }

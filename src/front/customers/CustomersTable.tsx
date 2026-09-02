@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -27,26 +26,32 @@ import {
 import { formatCpf } from "@/utils/format-cpf";
 import { formatPhone } from "@/utils/format-phone";
 
-import { setCustomerActive, updateCustomer } from "@/api/features/customers/customer.actions";
+import { setCustomerActive, updateCustomer } from "./customer.client";
 import { CustomerForm } from "./CustomerForm";
-import type { getCustomers } from "@/api/features/customers/customer.repository";
 
-type CustomersTableCustomer = Awaited<ReturnType<typeof getCustomers>>["items"][number];
+export type CustomersTableCustomer = {
+  id: number;
+  name: string;
+  phone: string | null;
+  address: string | null;
+  cpf: string | null;
+  active: boolean;
+};
 
 type CustomersTableProps = {
   customers: CustomersTableCustomer[];
   search?: string;
   canManageSensitive: boolean;
+  refetch: () => void;
 };
 
-export function CustomersTable({ customers, search, canManageSensitive }: CustomersTableProps) {
-  const router = useRouter();
+export function CustomersTable({ customers, search, canManageSensitive, refetch }: CustomersTableProps) {
   const [editingCustomer, setEditingCustomer] = useState<CustomersTableCustomer | null>(null);
 
   function handleSuccess() {
     setEditingCustomer(null);
     toast.success("Cliente atualizado com sucesso!");
-    router.refresh();
+    refetch();
   }
 
   if (customers.length === 0) {
@@ -89,7 +94,10 @@ export function CustomersTable({ customers, search, canManageSensitive }: Custom
                 {canManageSensitive &&
                   (customer.active ? (
                     <ConfirmActionButton
-                      action={setCustomerActive.bind(null, customer.id, false, customer.name)}
+                      action={async () => {
+                        await setCustomerActive(customer.id, false, customer.name);
+                        refetch();
+                      }}
                       label="Inativar"
                       title={`Inativar ${customer.name}?`}
                       description="O cliente deixa de aparecer para seleção em novas vendas. Você pode reativar quando quiser."
@@ -98,7 +106,10 @@ export function CustomersTable({ customers, search, canManageSensitive }: Custom
                     />
                   ) : (
                     <ActionButton
-                      action={setCustomerActive.bind(null, customer.id, true, customer.name)}
+                      action={async () => {
+                        await setCustomerActive(customer.id, true, customer.name);
+                        refetch();
+                      }}
                       label="Ativar"
                       successMessage="Cliente ativado."
                     />

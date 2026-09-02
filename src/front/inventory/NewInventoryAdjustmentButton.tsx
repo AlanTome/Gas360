@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -23,16 +22,16 @@ type NewInventoryAdjustmentButtonProduct = {
 
 type NewInventoryAdjustmentButtonProps = {
   products: NewInventoryAdjustmentButtonProduct[];
+  onCreated?: () => void;
 };
 
-export function NewInventoryAdjustmentButton({ products }: NewInventoryAdjustmentButtonProps) {
-  const router = useRouter();
+export function NewInventoryAdjustmentButton({ products, onCreated }: NewInventoryAdjustmentButtonProps) {
   const [open, setOpen] = useState(false);
 
   function handleSuccess() {
     setOpen(false);
     toast.success("Ajuste de estoque registrado com sucesso!");
-    router.refresh();
+    onCreated?.();
   }
 
   return (

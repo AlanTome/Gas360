@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Boxes,
   CreditCard,
@@ -39,7 +39,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { logout } from "@/api/features/auth/auth.actions";
+import { logout } from "@/front/auth/auth.client";
 import type { PermissionKey } from "@/api/lib/permissions";
 
 type NavItem = {
@@ -80,6 +80,12 @@ type AppSidebarProps = {
 
 export function AppSidebar({ userId, userName, roleName, hasAvatar, permissionKeys }: AppSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  async function handleLogout() {
+    await logout();
+    router.push("/login");
+  }
   const permissionSet = new Set(permissionKeys);
   const visibleItems = navItems.filter((item) => !item.requires || permissionSet.has(item.requires));
 
@@ -164,7 +170,7 @@ export function AppSidebar({ userId, userName, roleName, hasAvatar, permissionKe
               Configurações
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onClick={() => logout()}>
+            <DropdownMenuItem variant="destructive" onClick={handleLogout}>
               <LogOut />
               Sair
             </DropdownMenuItem>

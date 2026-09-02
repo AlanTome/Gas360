@@ -1,9 +1,7 @@
-"use server";
+"use client";
 
-import { revalidatePath } from "next/cache";
-
-import { executeGraphQL } from "@/api/graphql/execute";
-import { fromFieldErrorList, type FieldErrorType } from "@/api/graphql/field-errors";
+import { fetchGraphQL } from "@/front/lib/graphql-client";
+import { fromFieldErrorList, type FieldErrorType } from "@/front/lib/field-errors";
 
 export type PaymentMethodFormState = {
   errors?: Record<string, string[]>;
@@ -46,7 +44,7 @@ export async function createPaymentMethod(
   _prevState: PaymentMethodFormState,
   formData: FormData,
 ): Promise<PaymentMethodFormState> {
-  const data = await executeGraphQL<{ createPaymentMethod: PaymentMethodMutationPayload }>(
+  const data = await fetchGraphQL<{ createPaymentMethod: PaymentMethodMutationPayload }>(
     CREATE_PAYMENT_METHOD_MUTATION,
     { input: { name: formData.get("name"), feePercentage: formData.get("feePercentage") } },
   );
@@ -55,7 +53,6 @@ export async function createPaymentMethod(
     return { errors: fromFieldErrorList(data.createPaymentMethod.errors) };
   }
 
-  revalidatePath("/payment-methods");
   return { success: true };
 }
 
@@ -64,7 +61,7 @@ export async function updatePaymentMethod(
   _prevState: PaymentMethodFormState,
   formData: FormData,
 ): Promise<PaymentMethodFormState> {
-  const data = await executeGraphQL<{ updatePaymentMethod: PaymentMethodMutationPayload }>(
+  const data = await fetchGraphQL<{ updatePaymentMethod: PaymentMethodMutationPayload }>(
     UPDATE_PAYMENT_METHOD_MUTATION,
     { id, input: { name: formData.get("name"), feePercentage: formData.get("feePercentage") } },
   );
@@ -73,11 +70,9 @@ export async function updatePaymentMethod(
     return { errors: fromFieldErrorList(data.updatePaymentMethod.errors) };
   }
 
-  revalidatePath("/payment-methods");
   return { success: true };
 }
 
 export async function setPaymentMethodActive(id: number, active: boolean, name: string): Promise<void> {
-  await executeGraphQL(SET_PAYMENT_METHOD_ACTIVE_MUTATION, { id, active, name });
-  revalidatePath("/payment-methods");
+  await fetchGraphQL(SET_PAYMENT_METHOD_ACTIVE_MUTATION, { id, active, name });
 }

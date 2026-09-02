@@ -1,9 +1,7 @@
-"use server";
+"use client";
 
-import { revalidatePath } from "next/cache";
-
-import { executeGraphQL } from "@/api/graphql/execute";
-import { fromFieldErrorList, type FieldErrorType } from "@/api/graphql/field-errors";
+import { fetchGraphQL } from "@/front/lib/graphql-client";
+import { fromFieldErrorList, type FieldErrorType } from "@/front/lib/field-errors";
 
 export type CustomerFormState = {
   errors?: Record<string, string[]>;
@@ -55,17 +53,14 @@ export async function createCustomer(
   _prevState: CustomerFormState,
   formData: FormData,
 ): Promise<CustomerFormState> {
-  const data = await executeGraphQL<{ createCustomer: CustomerMutationPayload }>(
-    CREATE_CUSTOMER_MUTATION,
-    { input: customerInputFromFormData(formData) },
-  );
+  const data = await fetchGraphQL<{ createCustomer: CustomerMutationPayload }>(CREATE_CUSTOMER_MUTATION, {
+    input: customerInputFromFormData(formData),
+  });
 
   if (!data.createCustomer.success) {
     return { errors: fromFieldErrorList(data.createCustomer.errors) };
   }
 
-  revalidatePath("/customers");
-  revalidatePath("/sales/new");
   return { success: true };
 }
 
@@ -74,20 +69,18 @@ export async function updateCustomer(
   _prevState: CustomerFormState,
   formData: FormData,
 ): Promise<CustomerFormState> {
-  const data = await executeGraphQL<{ updateCustomer: CustomerMutationPayload }>(
-    UPDATE_CUSTOMER_MUTATION,
-    { id, input: customerInputFromFormData(formData) },
-  );
+  const data = await fetchGraphQL<{ updateCustomer: CustomerMutationPayload }>(UPDATE_CUSTOMER_MUTATION, {
+    id,
+    input: customerInputFromFormData(formData),
+  });
 
   if (!data.updateCustomer.success) {
     return { errors: fromFieldErrorList(data.updateCustomer.errors) };
   }
 
-  revalidatePath("/customers");
   return { success: true };
 }
 
 export async function setCustomerActive(id: number, active: boolean, name: string): Promise<void> {
-  await executeGraphQL(SET_CUSTOMER_ACTIVE_MUTATION, { id, active, name });
-  revalidatePath("/customers");
+  await fetchGraphQL(SET_CUSTOMER_ACTIVE_MUTATION, { id, active, name });
 }

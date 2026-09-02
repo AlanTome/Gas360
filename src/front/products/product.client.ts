@@ -1,9 +1,7 @@
-"use server";
+"use client";
 
-import { revalidatePath } from "next/cache";
-
-import { executeGraphQL } from "@/api/graphql/execute";
-import { fromFieldErrorList, type FieldErrorType } from "@/api/graphql/field-errors";
+import { fetchGraphQL } from "@/front/lib/graphql-client";
+import { fromFieldErrorList, type FieldErrorType } from "@/front/lib/field-errors";
 
 export type ProductFormState = {
   errors?: Record<string, string[]>;
@@ -47,7 +45,7 @@ export async function createProduct(
   _prevState: ProductFormState,
   formData: FormData,
 ): Promise<ProductFormState> {
-  const data = await executeGraphQL<{ createProduct: ProductMutationPayload }>(CREATE_PRODUCT_MUTATION, {
+  const data = await fetchGraphQL<{ createProduct: ProductMutationPayload }>(CREATE_PRODUCT_MUTATION, {
     input: {
       name: formData.get("name"),
       sku: formData.get("sku"),
@@ -61,8 +59,6 @@ export async function createProduct(
     return { errors: fromFieldErrorList(data.createProduct.errors) };
   }
 
-  revalidatePath("/products");
-  revalidatePath("/inventory");
   return { success: true };
 }
 
@@ -71,7 +67,7 @@ export async function updateProduct(
   _prevState: ProductFormState,
   formData: FormData,
 ): Promise<ProductFormState> {
-  const data = await executeGraphQL<{ updateProduct: ProductMutationPayload }>(UPDATE_PRODUCT_MUTATION, {
+  const data = await fetchGraphQL<{ updateProduct: ProductMutationPayload }>(UPDATE_PRODUCT_MUTATION, {
     id,
     input: {
       name: formData.get("name"),
@@ -86,11 +82,9 @@ export async function updateProduct(
     return { errors: fromFieldErrorList(data.updateProduct.errors) };
   }
 
-  revalidatePath("/products");
   return { success: true };
 }
 
 export async function setProductActive(id: number, active: boolean, name: string): Promise<void> {
-  await executeGraphQL(SET_PRODUCT_ACTIVE_MUTATION, { id, active, name });
-  revalidatePath("/products");
+  await fetchGraphQL(SET_PRODUCT_ACTIVE_MUTATION, { id, active, name });
 }

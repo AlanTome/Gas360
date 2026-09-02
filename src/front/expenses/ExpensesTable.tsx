@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -25,26 +24,31 @@ import {
 } from "@/components/ui/table";
 import { formatCurrency } from "@/utils/format-currency";
 
-import { setExpenseActive, updateExpense } from "@/api/features/expenses/expense.actions";
+import { setExpenseActive, updateExpense } from "./expense.client";
 import { ExpenseForm } from "./ExpenseForm";
-import type { getExpenses } from "@/api/features/expenses/expense.repository";
 
-type ExpensesTableExpense = Awaited<ReturnType<typeof getExpenses>>["items"][number];
+export type ExpensesTableExpense = {
+  id: number;
+  description: string;
+  amount: string;
+  expenseDate: string;
+  active: boolean;
+};
 
 type ExpensesTableProps = {
   expenses: ExpensesTableExpense[];
   search?: string;
   canManageSensitive: boolean;
+  refetch?: () => void;
 };
 
-export function ExpensesTable({ expenses, search, canManageSensitive }: ExpensesTableProps) {
-  const router = useRouter();
+export function ExpensesTable({ expenses, search, canManageSensitive, refetch }: ExpensesTableProps) {
   const [editingExpense, setEditingExpense] = useState<ExpensesTableExpense | null>(null);
 
   function handleSuccess() {
     setEditingExpense(null);
     toast.success("Despesa atualizada com sucesso!");
-    router.refresh();
+    refetch?.();
   }
 
   if (expenses.length === 0) {
@@ -87,7 +91,10 @@ export function ExpensesTable({ expenses, search, canManageSensitive }: Expenses
                 {canManageSensitive &&
                   (expense.active ? (
                     <ConfirmActionButton
-                      action={setExpenseActive.bind(null, expense.id, false, expense.description)}
+                      action={async () => {
+                        await setExpenseActive(expense.id, false, expense.description);
+                        refetch?.();
+                      }}
                       label="Inativar"
                       title="Inativar esta despesa?"
                       description="A despesa deixa de entrar nos cálculos financeiros do período. Você pode reativar quando quiser."
@@ -96,7 +103,10 @@ export function ExpensesTable({ expenses, search, canManageSensitive }: Expenses
                     />
                   ) : (
                     <ActionButton
-                      action={setExpenseActive.bind(null, expense.id, true, expense.description)}
+                      action={async () => {
+                        await setExpenseActive(expense.id, true, expense.description);
+                        refetch?.();
+                      }}
                       label="Ativar"
                       successMessage="Despesa ativada."
                     />

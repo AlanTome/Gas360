@@ -8,10 +8,16 @@ import {
 } from "@/components/ui/table";
 import { formatCurrency } from "@/utils/format-currency";
 
-import type { MonthlySummary } from "@/api/features/finance/finance.repository";
+export type MonthlyTrendMonth = {
+  year: number;
+  month: number;
+  label: string;
+  revenue: number;
+  netProfit: number;
+};
 
 type MonthlyTrendTableProps = {
-  months: MonthlySummary[];
+  months: MonthlyTrendMonth[];
 };
 
 export function MonthlyTrendTable({ months }: MonthlyTrendTableProps) {

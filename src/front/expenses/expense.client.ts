@@ -1,9 +1,7 @@
-"use server";
+"use client";
 
-import { revalidatePath } from "next/cache";
-
-import { executeGraphQL } from "@/api/graphql/execute";
-import { fromFieldErrorList, type FieldErrorType } from "@/api/graphql/field-errors";
+import { fetchGraphQL } from "@/front/lib/graphql-client";
+import { fromFieldErrorList, type FieldErrorType } from "@/front/lib/field-errors";
 
 export type ExpenseFormState = {
   errors?: Record<string, string[]>;
@@ -46,7 +44,7 @@ export async function createExpense(
   _prevState: ExpenseFormState,
   formData: FormData,
 ): Promise<ExpenseFormState> {
-  const data = await executeGraphQL<{ createExpense: ExpenseMutationPayload }>(CREATE_EXPENSE_MUTATION, {
+  const data = await fetchGraphQL<{ createExpense: ExpenseMutationPayload }>(CREATE_EXPENSE_MUTATION, {
     input: {
       description: formData.get("description"),
       amount: formData.get("amount"),
@@ -58,8 +56,6 @@ export async function createExpense(
     return { errors: fromFieldErrorList(data.createExpense.errors) };
   }
 
-  revalidatePath("/expenses");
-  revalidatePath("/finance");
   return { success: true };
 }
 
@@ -68,7 +64,7 @@ export async function updateExpense(
   _prevState: ExpenseFormState,
   formData: FormData,
 ): Promise<ExpenseFormState> {
-  const data = await executeGraphQL<{ updateExpense: ExpenseMutationPayload }>(UPDATE_EXPENSE_MUTATION, {
+  const data = await fetchGraphQL<{ updateExpense: ExpenseMutationPayload }>(UPDATE_EXPENSE_MUTATION, {
     id,
     input: {
       description: formData.get("description"),
@@ -81,13 +77,9 @@ export async function updateExpense(
     return { errors: fromFieldErrorList(data.updateExpense.errors) };
   }
 
-  revalidatePath("/expenses");
-  revalidatePath("/finance");
   return { success: true };
 }
 
 export async function setExpenseActive(id: number, active: boolean, description: string): Promise<void> {
-  await executeGraphQL(SET_EXPENSE_ACTIVE_MUTATION, { id, active, description });
-  revalidatePath("/expenses");
-  revalidatePath("/finance");
+  await fetchGraphQL(SET_EXPENSE_ACTIVE_MUTATION, { id, active, description });
 }

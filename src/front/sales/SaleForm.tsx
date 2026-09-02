@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -30,8 +31,13 @@ import { formatCurrency } from "@/utils/format-currency";
 import { formatPhone } from "@/utils/format-phone";
 import { todayDateInputValue } from "@/utils/today-date-input-value";
 
-import { createSale, type SaleFormState } from "@/api/features/sales/sale.actions";
-import type { SaleFormItem } from "@/api/features/sales/sale.schema";
+import { createSale, type SaleFormState } from "./sale.client";
+
+type SaleFormItem = {
+  productId: number;
+  quantity: number;
+  unitPrice: number;
+};
 
 type SaleFormProduct = {
   id: number;
@@ -54,6 +60,7 @@ type SaleFormProps = {
   products: SaleFormProduct[];
   paymentMethods: SaleFormPaymentMethod[];
   customers: SaleFormCustomer[];
+  onCustomerCreated?: () => void;
 };
 
 type SaleFormItemWithName = SaleFormItem & { productName: string };
@@ -66,13 +73,21 @@ type CustomerComboboxItem = {
 
 const initialState: SaleFormState = {};
 
-export function SaleForm({ products, paymentMethods, customers }: SaleFormProps) {
+export function SaleForm({ products, paymentMethods, customers, onCustomerCreated }: SaleFormProps) {
+  const router = useRouter();
   const [state, formAction, isPending] = useActionState(createSale, initialState);
   useFormErrorToast(state.errors);
   const [items, setItems] = useState<SaleFormItemWithName[]>([]);
   const [productId, setProductId] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [unitPrice, setUnitPrice] = useState("");
+
+  useEffect(() => {
+    if (state.success) {
+      router.push(`/sales?toast=${encodeURIComponent("Venda registrada com sucesso!")}`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   const total = items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
 
@@ -139,6 +154,7 @@ export function SaleForm({ products, paymentMethods, customers }: SaleFormProps)
                 + Novo cliente
               </Button>
             }
+            onCreated={onCustomerCreated}
           />
         </div>
         <Combobox<CustomerComboboxItem>

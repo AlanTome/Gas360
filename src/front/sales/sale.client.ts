@@ -1,13 +1,11 @@
-"use server";
+"use client";
 
-import { revalidatePath } from "next/cache";
-
-import { executeGraphQL } from "@/api/graphql/execute";
-import { fromFieldErrorList, type FieldErrorType } from "@/api/graphql/field-errors";
-import { redirectWithToast } from "@/api/lib/redirect-with-toast";
+import { fetchGraphQL } from "@/front/lib/graphql-client";
+import { fromFieldErrorList, type FieldErrorType } from "@/front/lib/field-errors";
 
 export type SaleFormState = {
   errors?: Record<string, string[]>;
+  success?: boolean;
 };
 
 type SaleMutationPayload = { success: boolean; errors: FieldErrorType[] | null };
@@ -34,7 +32,7 @@ export async function createSale(
   _prevState: SaleFormState,
   formData: FormData,
 ): Promise<SaleFormState> {
-  const data = await executeGraphQL<{ createSale: SaleMutationPayload }>(CREATE_SALE_MUTATION, {
+  const data = await fetchGraphQL<{ createSale: SaleMutationPayload }>(CREATE_SALE_MUTATION, {
     input: {
       soldAt: formData.get("soldAt"),
       paymentMethodId: formData.get("paymentMethodId"),
@@ -47,19 +45,9 @@ export async function createSale(
     return { errors: fromFieldErrorList(data.createSale.errors) };
   }
 
-  revalidatePath("/sales");
-  revalidatePath("/products");
-  revalidatePath("/inventory");
-  revalidatePath("/finance");
-  redirectWithToast("/sales", "Venda registrada com sucesso!");
+  return { success: true };
 }
 
 export async function cancelSale(id: number): Promise<void> {
-  await executeGraphQL(CANCEL_SALE_MUTATION, { id });
-
-  revalidatePath("/sales");
-  revalidatePath(`/sales/${id}`);
-  revalidatePath("/products");
-  revalidatePath("/inventory");
-  revalidatePath("/finance");
+  await fetchGraphQL(CANCEL_SALE_MUTATION, { id });
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -14,7 +13,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-import { createUser } from "@/api/features/users/user.actions";
+import { createUser } from "./user.client";
 import { UserForm } from "./UserForm";
 
 type NewUserButtonRole = {
@@ -24,16 +23,16 @@ type NewUserButtonRole = {
 
 type NewUserButtonProps = {
   roles: NewUserButtonRole[];
+  onCreated?: () => void;
 };
 
-export function NewUserButton({ roles }: NewUserButtonProps) {
-  const router = useRouter();
+export function NewUserButton({ roles, onCreated }: NewUserButtonProps) {
   const [open, setOpen] = useState(false);
 
   function handleSuccess() {
     setOpen(false);
     toast.success("Usuário criado com sucesso!");
-    router.refresh();
+    onCreated?.();
   }
 
   return (
