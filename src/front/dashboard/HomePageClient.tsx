@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { CircleDollarSign, ShoppingBag, Tag, TrendingUp } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useGraphQLQuery } from "@/front/lib/use-graphql-query";
@@ -127,6 +128,18 @@ type HomePageClientProps = {
 };
 
 export function HomePageClient({ canViewFinancial }: HomePageClientProps) {
+  // Calculado só depois de montar no navegador: como esse componente é
+  // renderizado tanto no servidor quanto no cliente (hidratação), usar a
+  // hora atual direto no render pode dar hora diferente nos dois lados
+  // (fuso do servidor vs. do navegador) e quebrar a hidratação.
+  const [greeting, setGreeting] = useState("Olá");
+  useEffect(() => {
+    // Padrão recomendado pelo React pra evitar mismatch de hidratação com
+    // um valor que só existe no navegador (aqui, a hora local real).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setGreeting(getGreeting());
+  }, []);
+
   const todayStr = formatDateParam(new Date());
   const sevenDaysAgoStr = shiftDate(todayStr, -6);
   const monthRange = getCurrentMonthRange();
@@ -167,7 +180,7 @@ export function HomePageClient({ canViewFinancial }: HomePageClientProps) {
     <div className="flex flex-col gap-6 bg-background p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">{getGreeting()}! 👋</h1>
+          <h1 className="text-2xl font-semibold">{greeting}! 👋</h1>
           <p className="text-sm text-muted-foreground">Aqui está o resumo do seu negócio hoje.</p>
         </div>
         <Button size="lg" nativeButton={false} render={<Link href="/sales/new">+ Nova venda</Link>} />
